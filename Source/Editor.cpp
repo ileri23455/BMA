@@ -196,12 +196,12 @@ public:
         const auto file = owner.sampleName(layer);
         sound.setEnabled(file.isEmpty());
         sound.setVisible(file.isEmpty());
-        if (importedName == file && lastPatch == (patchParameter != nullptr ? static_cast<int>(patchParameter->load()) : -1)
+        if (importedName == file && lastPatch == (patchParameter != nullptr ? roundToInt(patchParameter->load()) : -1)
             && lastState == enabled.getToggleState())
             return;
 
         importedName = file;
-        lastPatch = patchParameter != nullptr ? static_cast<int>(patchParameter->load()) : -1;
+        lastPatch = patchParameter != nullptr ? roundToInt(patchParameter->load()) : -1;
         lastState = enabled.getToggleState();
         enabled.setButtonText(String(layer + 1));
         const auto& current = patches[jmax(0, lastPatch)];
@@ -309,7 +309,7 @@ private:
 class SoundBrowser final : public Component, private ListBoxModel
 {
 public:
-    explicit SoundBrowser(Processor& instrument) : owner(instrument), results("Factory sounds", this)
+    explicit SoundBrowser(Processor& instrument) : owner(instrument), results("Factory sounds")
     {
         setLookAndFeel(&style);
         setOpaque(true);
@@ -318,6 +318,7 @@ public:
         search.onTextChange = [this] { updateResults(); };
         addAndMakeVisible(search);
 
+        results.setModel(this);
         results.setRowHeight(30);
         results.setColour(ListBox::backgroundColourId, Colour(0xff141e2e));
         addAndMakeVisible(results);
@@ -702,6 +703,7 @@ private:
         options.componentToCentreAround = this;
         options.content.setOwned(new SoundBrowser(owner));
         options.escapeKeyTriggersCloseButton = true;
+        options.useNativeTitleBar = true;
         options.resizable = false;
         browserDialog = options.launchAsync();
     }

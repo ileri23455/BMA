@@ -284,7 +284,7 @@ struct Voice final : juce::SynthesiserVoice
             finish();
             return;
         }
-        patch = &patches[static_cast<int>(patchIndex.load())];
+        patch = &patches[juce::roundToInt(patchIndex.load())];
         const auto* imported = dynamic_cast<SampleSound*>(sound);
         const auto* region = imported == nullptr ? stageSounds.choose(patch->bank, note, velocity) : nullptr;
         factoryGrand = imported == nullptr && region == nullptr && patch->bank == SampleBank::none
