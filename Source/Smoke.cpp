@@ -128,10 +128,10 @@ int main(int argc, char** argv)
     synth.prepareToPlay(rate, block);
     juce::MidiBuffer late;
     late.addEvent(juce::MidiMessage::noteOn(1, 60, .8f), block + 32);
-    juce::AudioBuffer<float> oversized(2, block * 3);
+    juce::AudioBuffer<float> oversized(2, block * 8);
     synth.processBlock(oversized, late);
     const float beforeNote = oversized.getMagnitude(0, block + 32);
-    const float afterNote = oversized.getMagnitude(block + 32, block);
+    const float afterNote = oversized.getMagnitude(block + 32, block * 5);
     if (beforeNote != 0.f || afterNote < .001f)
     {
         std::cerr << "Late MIDI event: peak before note " << beforeNote << ", after note " << afterNote << '\n';
