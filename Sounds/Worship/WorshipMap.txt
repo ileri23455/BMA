@@ -1,9 +1,9 @@
-bellTree	0	85	1	127	bellTree84v0_ogg	84	-2	4.0	0	0
-bellTree	86	87	1	127	bellTree86v0_ogg	86	2	4.0	0	0
-bellTree	88	89	1	127	bellTree88v0_ogg	88	2	4.0	0	0
-bellTree	90	91	1	127	bellTree90v0_ogg	90	0	4.0	0	0
-bellTree	92	93	1	127	bellTree92v0_ogg	92	0	4.0	0	0
-bellTree	94	127	1	127	bellTree94v0_ogg	94	-1	4.0	0	0
+bellTree	0	85	1	127	bellTree84v0_ogg	84	-2	1.0	0	0
+bellTree	86	87	1	127	bellTree86v0_ogg	86	2	1.0	0	0
+bellTree	88	89	1	127	bellTree88v0_ogg	88	2	1.0	0	0
+bellTree	90	91	1	127	bellTree90v0_ogg	90	0	1.0	0	0
+bellTree	92	93	1	127	bellTree92v0_ogg	92	0	1.0	0	0
+bellTree	94	127	1	127	bellTree94v0_ogg	94	-1	1.0	0	0
 glock	0	81	1	52	glock79v0_ogg	79	-8	4.0	0	0
 glock	0	81	53	90	glock79v1_ogg	79	-8	4.0	0	0
 glock	0	81	91	127	glock79v2_ogg	79	-8	4.0	0	0

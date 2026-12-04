@@ -350,8 +350,9 @@ int main(int argc, char** argv)
                 for (int i = 0; i < 8; ++i)
                 {
                     const auto force = bells ? .46f + .14f * (i % 4) : .67f + .06f * (i % 4);
-                    song.addEvent(juce::MidiMessage::noteOn(1, phrase[i], force), starts[i] * rate / 1000);
-                    song.addEvent(juce::MidiMessage::noteOff(1, phrase[i]), (starts[i] + duration[i]) * rate / 1000);
+                    const int note = phrase[i] + (bells && take == 3 ? 12 : 0);
+                    song.addEvent(juce::MidiMessage::noteOn(1, note, force), starts[i] * rate / 1000);
+                    song.addEvent(juce::MidiMessage::noteOff(1, note), (starts[i] + duration[i]) * rate / 1000);
                 }
             }
             for (int chord = 0; !voices && !soloString && !bells && chord < 3; ++chord)
