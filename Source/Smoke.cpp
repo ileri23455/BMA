@@ -203,7 +203,7 @@ int main(int argc, char** argv)
 
     for (int patch = 0; patch < bma::patchCount; ++patch)
     {
-        set(synth, bma::layerID(0, "patch"), static_cast<float>(patch));
+        synth.selectFactoryPatch(0, patch);
         const auto audition = play(synth, .82f, rate / 2);
         const auto peak = audition.getMagnitude(0, audition.getNumSamples());
         if (!std::isfinite(peak) || peak < .0005f || peak >= 1.f)
@@ -213,7 +213,7 @@ int main(int argc, char** argv)
         }
     }
 
-    set(synth, bma::layerID(0, "patch"), 49.f);
+    synth.selectFactoryPatch(0, 49);
     auto flat = play(synth, .82f, rate, 0, true, 0, 8192);
     auto moving = play(synth, .82f, rate, 0, true, 96, 12300);
     if (synth.getModulation() != 96 || synth.getPitch() != 12300)
@@ -244,14 +244,64 @@ int main(int argc, char** argv)
         return 19;
     }
 
+    const auto& performances = bma::Processor::performanceNames;
+    const auto split = performances.indexOf("Choir Left / Sunday Grand");
+    const auto newGrand = findPatch("Gospel Concert Grand Stage");
+    if (performances.size() != 119 || split < 0 || newGrand < bma::legacyPatchCount
+        || synth.parameters.getParameter(bma::layerID(0, "patch"))->getNumSteps() != bma::legacyPatchCount)
+        return 21;
+
+    for (int i = 0; i < performances.size(); ++i)
+    {
+        synth.applyPerformance(i);
+        const auto audition = play(synth, .73f, rate);
+        const auto peak = audition.getMagnitude(0, audition.getNumSamples());
+        if (!std::isfinite(peak) || peak < .001f || peak >= 1.f)
+        {
+            std::cerr << "Unexpected output for performance " << performances[i] << ": " << peak << '\n';
+            return 22;
+        }
+    }
+
+    synth.applyPerformance(split);
+    const auto onlyNote = [&](int note)
+    {
+        synth.prepareToPlay(rate, block);
+        juce::MidiBuffer events;
+        events.addEvent(juce::MidiMessage::noteOn(1, note, .73f), 0);
+        juce::AudioBuffer<float> audio(2, block * 120);
+        synth.processBlock(audio, events);
+        return audio.getMagnitude(0, audio.getNumSamples());
+    };
+    set(synth, bma::layerID(1, "on"), 0.f);
+    if (onlyNote(59) != 0.f || onlyNote(60) < .001f)
+        return 23;
+    synth.applyPerformance(split);
+    set(synth, bma::layerID(0, "on"), 0.f);
+    if (onlyNote(59) < .001f || onlyNote(60) != 0.f)
+        return 24;
+
+    synth.selectFactoryPatch(0, newGrand);
+    juce::MemoryBlock worshipState;
+    synth.getStateInformation(worshipState);
+    restored.setStateInformation(worshipState.getData(), static_cast<int>(worshipState.getSize()));
+    if (restored.getFactoryPatch(0) != newGrand
+        || *restored.parameters.getRawParameterValue(bma::layerID(0, "lowNote")) != 60.f)
+        return 25;
+
     if (argc >= 2)
     {
         const auto mode = argc >= 3 ? juce::String(argv[2]) : juce::String();
         const bool textures = mode == "--textures";
         const bool voices = mode == "--voices";
         const bool worship = mode == "--worship";
-        const int excerpt = rate * (voices ? 5 : worship ? 12 : 8);
-        const std::vector<int> presets = worship ? std::vector<int> { 15, 16, soloViolin, soloCello, 18 }
+        const bool gospel = mode == "--gospel";
+        const int excerpt = rate * (voices ? 5 : worship || gospel ? 12 : 8);
+        const std::vector<int> presets = gospel ? std::vector<int> {
+            performances.indexOf("Gospel Piano + Prayer Pad"), performances.indexOf("Gospel EP + Warm Pad"),
+            performances.indexOf("Grand + Chamber Strings"), performances.indexOf("Chorus Piano + Surround Pad"), split,
+            performances.indexOf("Upright Prayer + Candlelight"), performances.indexOf("Pipe Chapel + Gentle Choir") }
+            : worship ? std::vector<int> { 15, 16, soloViolin, soloCello, 18 }
             : voices ? std::vector<int> { 45, 49, 54, 60, 64, 70, 75 }
             : textures ? std::vector<int> { 11, 12, 13, 14 } : std::vector<int> { 0, 8, 5, 9 };
         juce::AudioBuffer<float> demo(2, excerpt * static_cast<int>(std::size(presets)));
@@ -296,14 +346,14 @@ int main(int argc, char** argv)
             }
             for (int chord = 0; !voices && !soloString && chord < 3; ++chord)
             {
-                const int start = chord * rate * (worship ? 3 : 2);
+                const int start = chord * rate * (worship || gospel ? 3 : 2);
                 for (int voice = 0; voice < 5; ++voice)
                 {
                     const int delay = textures ? 34 + 69 * voice : (voice < 2 ? 18 * voice : 90 + 53 * (voice - 2));
                     const int time = start + rate * delay / 1000;
                     const float velocity = .67f + .065f * voice - chord * .06f;
-                    song.addEvent(juce::MidiMessage::noteOn(1, notes[chord][voice], worship ? velocity * .85f : velocity), time);
-                    song.addEvent(juce::MidiMessage::noteOff(1, notes[chord][voice]), start + rate * (worship ? 22 : 15) / 8);
+                    song.addEvent(juce::MidiMessage::noteOn(1, notes[chord][voice], worship || gospel ? velocity * .85f : velocity), time);
+                    song.addEvent(juce::MidiMessage::noteOff(1, notes[chord][voice]), start + rate * (worship || gospel ? 22 : 15) / 8);
                 }
                 if ((!worship || take != 0) && (!textures || take >= 2))
                 {
@@ -332,7 +382,7 @@ int main(int argc, char** argv)
         if (!saveWave(demo, juce::File::getCurrentWorkingDirectory().getChildFile(argv[1])))
             return 9;
 
-        if (argc >= 3 && !textures && !voices && !worship && mode.isNotEmpty())
+        if (argc >= 3 && !textures && !voices && !worship && !gospel && mode.isNotEmpty())
         {
             synth.applyPerformance(6);
             const std::unique_ptr<juce::AudioProcessorEditor> editor(synth.createEditor());
@@ -344,6 +394,6 @@ int main(int argc, char** argv)
         }
     }
 
-    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose, global octave, sample sustain and MIDI expression passed.\n";
+    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose, global octave, sample sustain, MIDI expression, legacy sound indices, and all worship setups passed.\n";
     return 0;
 }

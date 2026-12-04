@@ -1,6 +1,6 @@
 # BMA Sound Guide
 
-BMA includes 500 factory presets. Search names, descriptions, or families in the instrument’s **Library**. The expanded banks combine recorded articulations and original synth designs with named performance profiles.
+BMA includes 700 factory sound presets and 119 performance presets. Search names, descriptions, or families in the instrument’s **Library**. The expanded banks combine recorded articulations and original synth designs with named performance profiles.
 
 For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**, or **Studio B Grand Warm**. For natural strings, try **Solo Violin Arco Direct**, **Solo Cello Arco Warm**, and **Violin Section Spiccato Bright**.
 
@@ -46,6 +46,41 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | CP Electric Grand Bloom | Recorded electric grand with a firm bridge attack. Extended fade and room for overlapping notes. |
 | CP Electric Grand Bright | Recorded electric grand with a firm bridge attack. Clearer high harmonics to sit above a full band. |
 | CP Electric Grand Floating | Recorded electric grand with a firm bridge attack. Long, moving tail for sparse arrangements. |
+| Gospel Concert Grand Stage | Stereo Yamaha C5 with continuous velocity transitions and a clear gospel chord attack. Balanced for live playing. |
+| Gospel Concert Grand Soft | Stereo Yamaha C5 with continuous velocity transitions and a clear gospel chord attack. Soften the attack and tone for quiet passages. |
+| Gospel Concert Grand Wide | Stereo Yamaha C5 with continuous velocity transitions and a clear gospel chord attack. Broader stereo spread with more movement. |
+| Gospel Concert Grand Bloom | Stereo Yamaha C5 with continuous velocity transitions and a clear gospel chord attack. Slower onset and longer fade for overlapping chords. |
+| Gospel Concert Grand Clear | Stereo Yamaha C5 with continuous velocity transitions and a clear gospel chord attack. Faster attack and extra presence for a full band. |
+| Sunday Studio Grand Stage | Close stereo Steinway B with a rounded midrange and a confident right-hand melody. Balanced for live playing. |
+| Sunday Studio Grand Soft | Close stereo Steinway B with a rounded midrange and a confident right-hand melody. Soften the attack and tone for quiet passages. |
+| Sunday Studio Grand Wide | Close stereo Steinway B with a rounded midrange and a confident right-hand melody. Broader stereo spread with more movement. |
+| Sunday Studio Grand Bloom | Close stereo Steinway B with a rounded midrange and a confident right-hand melody. Slower onset and longer fade for overlapping chords. |
+| Sunday Studio Grand Clear | Close stereo Steinway B with a rounded midrange and a confident right-hand melody. Faster attack and extra presence for a full band. |
+| Midnight Concert Grand Stage | Soft Yamaha C5 with reduced hammer brightness and a longer release for quiet gospel. Balanced for live playing. |
+| Midnight Concert Grand Soft | Soft Yamaha C5 with reduced hammer brightness and a longer release for quiet gospel. Soften the attack and tone for quiet passages. |
+| Midnight Concert Grand Wide | Soft Yamaha C5 with reduced hammer brightness and a longer release for quiet gospel. Broader stereo spread with more movement. |
+| Midnight Concert Grand Bloom | Soft Yamaha C5 with reduced hammer brightness and a longer release for quiet gospel. Slower onset and longer fade for overlapping chords. |
+| Midnight Concert Grand Clear | Soft Yamaha C5 with reduced hammer brightness and a longer release for quiet gospel. Faster attack and extra presence for a full band. |
+| Chapel Knight Upright Stage | Recorded Knight upright with a woody attack and intimate player perspective. Balanced for live playing. |
+| Chapel Knight Upright Soft | Recorded Knight upright with a woody attack and intimate player perspective. Soften the attack and tone for quiet passages. |
+| Chapel Knight Upright Wide | Recorded Knight upright with a woody attack and intimate player perspective. Broader stereo spread with more movement. |
+| Chapel Knight Upright Bloom | Recorded Knight upright with a woody attack and intimate player perspective. Slower onset and longer fade for overlapping chords. |
+| Chapel Knight Upright Clear | Recorded Knight upright with a woody attack and intimate player perspective. Faster attack and extra presence for a full band. |
+| Velvet Knight Upright Stage | Warm recorded upright voiced for soft prayer and sparse chords. Balanced for live playing. |
+| Velvet Knight Upright Soft | Warm recorded upright voiced for soft prayer and sparse chords. Soften the attack and tone for quiet passages. |
+| Velvet Knight Upright Wide | Warm recorded upright voiced for soft prayer and sparse chords. Broader stereo spread with more movement. |
+| Velvet Knight Upright Bloom | Warm recorded upright voiced for soft prayer and sparse chords. Slower onset and longer fade for overlapping chords. |
+| Velvet Knight Upright Clear | Warm recorded upright voiced for soft prayer and sparse chords. Faster attack and extra presence for a full band. |
+| Sunday Yamaha Upright Stage | Recorded Yamaha upright with a more immediate attack for rhythmic accompaniment. Balanced for live playing. |
+| Sunday Yamaha Upright Soft | Recorded Yamaha upright with a more immediate attack for rhythmic accompaniment. Soften the attack and tone for quiet passages. |
+| Sunday Yamaha Upright Wide | Recorded Yamaha upright with a more immediate attack for rhythmic accompaniment. Broader stereo spread with more movement. |
+| Sunday Yamaha Upright Bloom | Recorded Yamaha upright with a more immediate attack for rhythmic accompaniment. Slower onset and longer fade for overlapping chords. |
+| Sunday Yamaha Upright Clear | Recorded Yamaha upright with a more immediate attack for rhythmic accompaniment. Faster attack and extra presence for a full band. |
+| Glass Bridge EP Stage | Recorded CP80 electric grand with a firm bridge attack and stereo movement. Balanced for live playing. |
+| Glass Bridge EP Soft | Recorded CP80 electric grand with a firm bridge attack and stereo movement. Soften the attack and tone for quiet passages. |
+| Glass Bridge EP Wide | Recorded CP80 electric grand with a firm bridge attack and stereo movement. Broader stereo spread with more movement. |
+| Glass Bridge EP Bloom | Recorded CP80 electric grand with a firm bridge attack and stereo movement. Slower onset and longer fade for overlapping chords. |
+| Glass Bridge EP Clear | Recorded CP80 electric grand with a firm bridge attack and stereo movement. Faster attack and extra presence for a full band. |
 
 ## Electric pianos and FM keys
 
@@ -92,6 +127,16 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Short FM Pluck Bloom | Brief FM strike for rhythmic accents. Extended fade and room for overlapping notes. |
 | Short FM Pluck Bright | Brief FM strike for rhythmic accents. Clearer high harmonics to sit above a full band. |
 | Short FM Pluck Floating | Brief FM strike for rhythmic accents. Long, moving tail for sparse arrangements. |
+| Sunday Gospel EP Stage | Velocity-sensitive FM tines with gentle stereo tremolo and a rounded release. Balanced for live playing. |
+| Sunday Gospel EP Soft | Velocity-sensitive FM tines with gentle stereo tremolo and a rounded release. Soften the attack and tone for quiet passages. |
+| Sunday Gospel EP Wide | Velocity-sensitive FM tines with gentle stereo tremolo and a rounded release. Broader stereo spread with more movement. |
+| Sunday Gospel EP Bloom | Velocity-sensitive FM tines with gentle stereo tremolo and a rounded release. Slower onset and longer fade for overlapping chords. |
+| Sunday Gospel EP Clear | Velocity-sensitive FM tines with gentle stereo tremolo and a rounded release. Faster attack and extra presence for a full band. |
+| Dyno Chapel EP Stage | Brighter electric tines that cut through a band when played hard. Balanced for live playing. |
+| Dyno Chapel EP Soft | Brighter electric tines that cut through a band when played hard. Soften the attack and tone for quiet passages. |
+| Dyno Chapel EP Wide | Brighter electric tines that cut through a band when played hard. Broader stereo spread with more movement. |
+| Dyno Chapel EP Bloom | Brighter electric tines that cut through a band when played hard. Slower onset and longer fade for overlapping chords. |
+| Dyno Chapel EP Clear | Brighter electric tines that cut through a band when played hard. Faster attack and extra presence for a full band. |
 
 ## Reed electric pianos
 
@@ -108,6 +153,11 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Reed Stage Piano Bloom | Recorded reed electric piano that barks at high velocity. Extended fade and room for overlapping notes. |
 | Reed Stage Piano Bright | Recorded reed electric piano that barks at high velocity. Clearer high harmonics to sit above a full band. |
 | Reed Stage Piano Floating | Recorded reed electric piano that barks at high velocity. Long, moving tail for sparse arrangements. |
+| Amber Reed EP Stage | Recorded Wurlitzer-style reeds with a vocal midrange and touch-sensitive bark. Balanced for live playing. |
+| Amber Reed EP Soft | Recorded Wurlitzer-style reeds with a vocal midrange and touch-sensitive bark. Soften the attack and tone for quiet passages. |
+| Amber Reed EP Wide | Recorded Wurlitzer-style reeds with a vocal midrange and touch-sensitive bark. Broader stereo spread with more movement. |
+| Amber Reed EP Bloom | Recorded Wurlitzer-style reeds with a vocal midrange and touch-sensitive bark. Slower onset and longer fade for overlapping chords. |
+| Amber Reed EP Clear | Recorded Wurlitzer-style reeds with a vocal midrange and touch-sensitive bark. Faster attack and extra presence for a full band. |
 
 ## Worship and analog pads
 
@@ -222,6 +272,71 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Hollow Halo Pad Bloom | Light harmonic halo with no sharp strike. Extended fade and room for overlapping notes. |
 | Hollow Halo Pad Bright | Light harmonic halo with no sharp strike. Clearer high harmonics to sit above a full band. |
 | Hollow Halo Pad Floating | Light harmonic halo with no sharp strike. Long, moving tail for sparse arrangements. |
+| Altar Silk Pad Stage | Rounded detuned waves with slow stereo phase movement and a soft center. Balanced for live playing. |
+| Altar Silk Pad Soft | Rounded detuned waves with slow stereo phase movement and a soft center. Soften the attack and tone for quiet passages. |
+| Altar Silk Pad Wide | Rounded detuned waves with slow stereo phase movement and a soft center. Broader stereo spread with more movement. |
+| Altar Silk Pad Bloom | Rounded detuned waves with slow stereo phase movement and a soft center. Slower onset and longer fade for overlapping chords. |
+| Altar Silk Pad Clear | Rounded detuned waves with slow stereo phase movement and a soft center. Faster attack and extra presence for a full band. |
+| Candlelight Analog Pad Stage | Dark, gentle saw cushion under quiet piano voicings. Balanced for live playing. |
+| Candlelight Analog Pad Soft | Dark, gentle saw cushion under quiet piano voicings. Soften the attack and tone for quiet passages. |
+| Candlelight Analog Pad Wide | Dark, gentle saw cushion under quiet piano voicings. Broader stereo spread with more movement. |
+| Candlelight Analog Pad Bloom | Dark, gentle saw cushion under quiet piano voicings. Slower onset and longer fade for overlapping chords. |
+| Candlelight Analog Pad Clear | Dark, gentle saw cushion under quiet piano voicings. Faster attack and extra presence for a full band. |
+| Mercy Vowel Pad Stage | Synthesized choir vowels that slowly open as chords build. Balanced for live playing. |
+| Mercy Vowel Pad Soft | Synthesized choir vowels that slowly open as chords build. Soften the attack and tone for quiet passages. |
+| Mercy Vowel Pad Wide | Synthesized choir vowels that slowly open as chords build. Broader stereo spread with more movement. |
+| Mercy Vowel Pad Bloom | Synthesized choir vowels that slowly open as chords build. Slower onset and longer fade for overlapping chords. |
+| Mercy Vowel Pad Clear | Synthesized choir vowels that slowly open as chords build. Faster attack and extra presence for a full band. |
+| Golden Hour Pad Stage | A textured analog body with a restrained octave glow on strong notes. Balanced for live playing. |
+| Golden Hour Pad Soft | A textured analog body with a restrained octave glow on strong notes. Soften the attack and tone for quiet passages. |
+| Golden Hour Pad Wide | A textured analog body with a restrained octave glow on strong notes. Broader stereo spread with more movement. |
+| Golden Hour Pad Bloom | A textured analog body with a restrained octave glow on strong notes. Slower onset and longer fade for overlapping chords. |
+| Golden Hour Pad Clear | A textured analog body with a restrained octave glow on strong notes. Faster attack and extra presence for a full band. |
+| Open Heaven Pad Stage | Slow octave shimmer with soft upper harmonics and a wide tail. Balanced for live playing. |
+| Open Heaven Pad Soft | Slow octave shimmer with soft upper harmonics and a wide tail. Soften the attack and tone for quiet passages. |
+| Open Heaven Pad Wide | Slow octave shimmer with soft upper harmonics and a wide tail. Broader stereo spread with more movement. |
+| Open Heaven Pad Bloom | Slow octave shimmer with soft upper harmonics and a wide tail. Slower onset and longer fade for overlapping chords. |
+| Open Heaven Pad Clear | Slow octave shimmer with soft upper harmonics and a wide tail. Faster attack and extra presence for a full band. |
+| Blue Dawn Pad Stage | A light fundamental with an airy upper layer that leaves room for vocals. Balanced for live playing. |
+| Blue Dawn Pad Soft | A light fundamental with an airy upper layer that leaves room for vocals. Soften the attack and tone for quiet passages. |
+| Blue Dawn Pad Wide | A light fundamental with an airy upper layer that leaves room for vocals. Broader stereo spread with more movement. |
+| Blue Dawn Pad Bloom | A light fundamental with an airy upper layer that leaves room for vocals. Slower onset and longer fade for overlapping chords. |
+| Blue Dawn Pad Clear | A light fundamental with an airy upper layer that leaves room for vocals. Faster attack and extra presence for a full band. |
+| Sunday Fifths Pad Stage | A stable fifth above a soft sustained tone for sparse church arrangements. Balanced for live playing. |
+| Sunday Fifths Pad Soft | A stable fifth above a soft sustained tone for sparse church arrangements. Soften the attack and tone for quiet passages. |
+| Sunday Fifths Pad Wide | A stable fifth above a soft sustained tone for sparse church arrangements. Broader stereo spread with more movement. |
+| Sunday Fifths Pad Bloom | A stable fifth above a soft sustained tone for sparse church arrangements. Slower onset and longer fade for overlapping chords. |
+| Sunday Fifths Pad Clear | A stable fifth above a soft sustained tone for sparse church arrangements. Faster attack and extra presence for a full band. |
+| Soft Organ Cloud Pad Stage | Smooth organ partials with the attack and release of a worship pad. Balanced for live playing. |
+| Soft Organ Cloud Pad Soft | Smooth organ partials with the attack and release of a worship pad. Soften the attack and tone for quiet passages. |
+| Soft Organ Cloud Pad Wide | Smooth organ partials with the attack and release of a worship pad. Broader stereo spread with more movement. |
+| Soft Organ Cloud Pad Bloom | Smooth organ partials with the attack and release of a worship pad. Slower onset and longer fade for overlapping chords. |
+| Soft Organ Cloud Pad Clear | Smooth organ partials with the attack and release of a worship pad. Faster attack and extra presence for a full band. |
+| Bowed Silk Pad Stage | Filtered saw layers suggest a bowed section without a sharp attack. Balanced for live playing. |
+| Bowed Silk Pad Soft | Filtered saw layers suggest a bowed section without a sharp attack. Soften the attack and tone for quiet passages. |
+| Bowed Silk Pad Wide | Filtered saw layers suggest a bowed section without a sharp attack. Broader stereo spread with more movement. |
+| Bowed Silk Pad Bloom | Filtered saw layers suggest a bowed section without a sharp attack. Slower onset and longer fade for overlapping chords. |
+| Bowed Silk Pad Clear | Filtered saw layers suggest a bowed section without a sharp attack. Faster attack and extra presence for a full band. |
+| Prayer Glass Pad Stage | Low-level glass FM over a restrained stereo pad. Balanced for live playing. |
+| Prayer Glass Pad Soft | Low-level glass FM over a restrained stereo pad. Soften the attack and tone for quiet passages. |
+| Prayer Glass Pad Wide | Low-level glass FM over a restrained stereo pad. Broader stereo spread with more movement. |
+| Prayer Glass Pad Bloom | Low-level glass FM over a restrained stereo pad. Slower onset and longer fade for overlapping chords. |
+| Prayer Glass Pad Clear | Low-level glass FM over a restrained stereo pad. Faster attack and extra presence for a full band. |
+| Night Service Pad Stage | Slow side-to-side pitch movement and a dark center for held chords. Balanced for live playing. |
+| Night Service Pad Soft | Slow side-to-side pitch movement and a dark center for held chords. Soften the attack and tone for quiet passages. |
+| Night Service Pad Wide | Slow side-to-side pitch movement and a dark center for held chords. Broader stereo spread with more movement. |
+| Night Service Pad Bloom | Slow side-to-side pitch movement and a dark center for held chords. Slower onset and longer fade for overlapping chords. |
+| Night Service Pad Clear | Slow side-to-side pitch movement and a dark center for held chords. Faster attack and extra presence for a full band. |
+| Floodlight Pulse Pad Stage | A gently animated pulse tone with rounded dynamics for a full band. Balanced for live playing. |
+| Floodlight Pulse Pad Soft | A gently animated pulse tone with rounded dynamics for a full band. Soften the attack and tone for quiet passages. |
+| Floodlight Pulse Pad Wide | A gently animated pulse tone with rounded dynamics for a full band. Broader stereo spread with more movement. |
+| Floodlight Pulse Pad Bloom | A gently animated pulse tone with rounded dynamics for a full band. Slower onset and longer fade for overlapping chords. |
+| Floodlight Pulse Pad Clear | A gently animated pulse tone with rounded dynamics for a full band. Faster attack and extra presence for a full band. |
+| Prayer Choir Aah Stage | Synthesized open vowel pad with gradual formant movement and stereo detuning. Balanced for live playing. |
+| Prayer Choir Aah Soft | Synthesized open vowel pad with gradual formant movement and stereo detuning. Soften the attack and tone for quiet passages. |
+| Prayer Choir Aah Wide | Synthesized open vowel pad with gradual formant movement and stereo detuning. Broader stereo spread with more movement. |
+| Prayer Choir Aah Bloom | Synthesized open vowel pad with gradual formant movement and stereo detuning. Slower onset and longer fade for overlapping chords. |
+| Prayer Choir Aah Clear | Synthesized open vowel pad with gradual formant movement and stereo detuning. Faster attack and extra presence for a full band. |
 
 ## Recorded strings and ensemble colors
 
@@ -338,6 +453,36 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Cello Section Tremolo Bloom | Recorded repeated-bow cello section. Extended fade and room for overlapping notes. |
 | Cello Section Tremolo Bright | Recorded repeated-bow cello section. Clearer high harmonics to sit above a full band. |
 | Cello Section Tremolo Floating | Recorded repeated-bow cello section. Long, moving tail for sparse arrangements. |
+| Sunday Chamber Violins Stage | Recorded string section with a defined entrance and a clear melodic register. Balanced for live playing. |
+| Sunday Chamber Violins Soft | Recorded string section with a defined entrance and a clear melodic register. Soften the attack and tone for quiet passages. |
+| Sunday Chamber Violins Wide | Recorded string section with a defined entrance and a clear melodic register. Broader stereo spread with more movement. |
+| Sunday Chamber Violins Bloom | Recorded string section with a defined entrance and a clear melodic register. Slower onset and longer fade for overlapping chords. |
+| Sunday Chamber Violins Clear | Recorded string section with a defined entrance and a clear melodic register. Faster attack and extra presence for a full band. |
+| Prayer Solo Violin Stage | Recorded solo violin with original bowed vibrato and a warm, lyrical release. Balanced for live playing. |
+| Prayer Solo Violin Soft | Recorded solo violin with original bowed vibrato and a warm, lyrical release. Soften the attack and tone for quiet passages. |
+| Prayer Solo Violin Wide | Recorded solo violin with original bowed vibrato and a warm, lyrical release. Broader stereo spread with more movement. |
+| Prayer Solo Violin Bloom | Recorded solo violin with original bowed vibrato and a warm, lyrical release. Slower onset and longer fade for overlapping chords. |
+| Prayer Solo Violin Clear | Recorded solo violin with original bowed vibrato and a warm, lyrical release. Faster attack and extra presence for a full band. |
+| Sanctuary Solo Cello Stage | Recorded solo cello with strong low-mid body for melodies and layered chords. Balanced for live playing. |
+| Sanctuary Solo Cello Soft | Recorded solo cello with strong low-mid body for melodies and layered chords. Soften the attack and tone for quiet passages. |
+| Sanctuary Solo Cello Wide | Recorded solo cello with strong low-mid body for melodies and layered chords. Broader stereo spread with more movement. |
+| Sanctuary Solo Cello Bloom | Recorded solo cello with strong low-mid body for melodies and layered chords. Slower onset and longer fade for overlapping chords. |
+| Sanctuary Solo Cello Clear | Recorded solo cello with strong low-mid body for melodies and layered chords. Faster attack and extra presence for a full band. |
+| Chapel Tremolo Violins Stage | Recorded tremolo bows brought forward by a gentle attack and a longer fade. Balanced for live playing. |
+| Chapel Tremolo Violins Soft | Recorded tremolo bows brought forward by a gentle attack and a longer fade. Soften the attack and tone for quiet passages. |
+| Chapel Tremolo Violins Wide | Recorded tremolo bows brought forward by a gentle attack and a longer fade. Broader stereo spread with more movement. |
+| Chapel Tremolo Violins Bloom | Recorded tremolo bows brought forward by a gentle attack and a longer fade. Slower onset and longer fade for overlapping chords. |
+| Chapel Tremolo Violins Clear | Recorded tremolo bows brought forward by a gentle attack and a longer fade. Faster attack and extra presence for a full band. |
+| Gospel Cello Section Stage | Recorded section cellos with a broad, legato bed under gospel piano. Balanced for live playing. |
+| Gospel Cello Section Soft | Recorded section cellos with a broad, legato bed under gospel piano. Soften the attack and tone for quiet passages. |
+| Gospel Cello Section Wide | Recorded section cellos with a broad, legato bed under gospel piano. Broader stereo spread with more movement. |
+| Gospel Cello Section Bloom | Recorded section cellos with a broad, legato bed under gospel piano. Slower onset and longer fade for overlapping chords. |
+| Gospel Cello Section Clear | Recorded section cellos with a broad, legato bed under gospel piano. Faster attack and extra presence for a full band. |
+| Pizzicato Chamber Violin Stage | Recorded plucked violin section for rhythmic keys and clean accents. Balanced for live playing. |
+| Pizzicato Chamber Violin Soft | Recorded plucked violin section for rhythmic keys and clean accents. Soften the attack and tone for quiet passages. |
+| Pizzicato Chamber Violin Wide | Recorded plucked violin section for rhythmic keys and clean accents. Broader stereo spread with more movement. |
+| Pizzicato Chamber Violin Bloom | Recorded plucked violin section for rhythmic keys and clean accents. Slower onset and longer fade for overlapping chords. |
+| Pizzicato Chamber Violin Clear | Recorded plucked violin section for rhythmic keys and clean accents. Faster attack and extra presence for a full band. |
 
 ## Synths
 
@@ -385,6 +530,11 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Gospel Poly Brass Bloom | Velocity-shaped synth brass for stabs and chords. Extended fade and room for overlapping notes. |
 | Gospel Poly Brass Bright | Velocity-shaped synth brass for stabs and chords. Clearer high harmonics to sit above a full band. |
 | Gospel Poly Brass Floating | Velocity-shaped synth brass for stabs and chords. Long, moving tail for sparse arrangements. |
+| Amen Brass Stage | Touch-shaped synth brass for chord stabs and melodic accents. Balanced for live playing. |
+| Amen Brass Soft | Touch-shaped synth brass for chord stabs and melodic accents. Soften the attack and tone for quiet passages. |
+| Amen Brass Wide | Touch-shaped synth brass for chord stabs and melodic accents. Broader stereo spread with more movement. |
+| Amen Brass Bloom | Touch-shaped synth brass for chord stabs and melodic accents. Slower onset and longer fade for overlapping chords. |
+| Amen Brass Clear | Touch-shaped synth brass for chord stabs and melodic accents. Faster attack and extra presence for a full band. |
 
 ## Organs
 
@@ -401,6 +551,21 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Drawbar Soul Bloom | Drawbar-style harmonics and stereo movement. Extended fade and room for overlapping notes. |
 | Drawbar Soul Bright | Drawbar-style harmonics and stereo movement. Clearer high harmonics to sit above a full band. |
 | Drawbar Soul Floating | Drawbar-style harmonics and stereo movement. Long, moving tail for sparse arrangements. |
+| Chapel Pipe Flutes Stage | Recorded soft pipe organ registration with a gentle wind onset. Balanced for live playing. |
+| Chapel Pipe Flutes Soft | Recorded soft pipe organ registration with a gentle wind onset. Soften the attack and tone for quiet passages. |
+| Chapel Pipe Flutes Wide | Recorded soft pipe organ registration with a gentle wind onset. Broader stereo spread with more movement. |
+| Chapel Pipe Flutes Bloom | Recorded soft pipe organ registration with a gentle wind onset. Slower onset and longer fade for overlapping chords. |
+| Chapel Pipe Flutes Clear | Recorded soft pipe organ registration with a gentle wind onset. Faster attack and extra presence for a full band. |
+| Sanctuary Full Pipes Stage | Recorded full church organ registration with clear upper ranks. Balanced for live playing. |
+| Sanctuary Full Pipes Soft | Recorded full church organ registration with clear upper ranks. Soften the attack and tone for quiet passages. |
+| Sanctuary Full Pipes Wide | Recorded full church organ registration with clear upper ranks. Broader stereo spread with more movement. |
+| Sanctuary Full Pipes Bloom | Recorded full church organ registration with clear upper ranks. Slower onset and longer fade for overlapping chords. |
+| Sanctuary Full Pipes Clear | Recorded full church organ registration with clear upper ranks. Faster attack and extra presence for a full band. |
+| Evening Drawbars Stage | Dark synthetic drawbars with rotary-style stereo motion. Balanced for live playing. |
+| Evening Drawbars Soft | Dark synthetic drawbars with rotary-style stereo motion. Soften the attack and tone for quiet passages. |
+| Evening Drawbars Wide | Dark synthetic drawbars with rotary-style stereo motion. Broader stereo spread with more movement. |
+| Evening Drawbars Bloom | Dark synthetic drawbars with rotary-style stereo motion. Slower onset and longer fade for overlapping chords. |
+| Evening Drawbars Clear | Dark synthetic drawbars with rotary-style stereo motion. Faster attack and extra presence for a full band. |
 
 ## Bass
 
@@ -425,6 +590,11 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Pulse Bass Bloom | More overtone bite on the bass transient. Extended fade and room for overlapping notes. |
 | Pulse Bass Bright | More overtone bite on the bass transient. Clearer high harmonics to sit above a full band. |
 | Pulse Bass Floating | More overtone bite on the bass transient. Long, moving tail for sparse arrangements. |
+| Soft Chapel Bass Stage | Rounded fundamental with restrained harmonics for left-hand splits. Balanced for live playing. |
+| Soft Chapel Bass Soft | Rounded fundamental with restrained harmonics for left-hand splits. Soften the attack and tone for quiet passages. |
+| Soft Chapel Bass Wide | Rounded fundamental with restrained harmonics for left-hand splits. Broader stereo spread with more movement. |
+| Soft Chapel Bass Bloom | Rounded fundamental with restrained harmonics for left-hand splits. Slower onset and longer fade for overlapping chords. |
+| Soft Chapel Bass Clear | Rounded fundamental with restrained harmonics for left-hand splits. Faster attack and extra presence for a full band. |
 
 ## Bells and mallets
 
@@ -453,6 +623,21 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Vibraphone Air Bloom | Recorded vibraphone with gentle stereo motion. Extended fade and room for overlapping notes. |
 | Vibraphone Air Bright | Recorded vibraphone with gentle stereo motion. Clearer high harmonics to sit above a full band. |
 | Vibraphone Air Floating | Recorded vibraphone with gentle stereo motion. Long, moving tail for sparse arrangements. |
+| Chapel Glock Stage | Recorded glockenspiel with soft, medium, and loud mallet strikes. Balanced for live playing. |
+| Chapel Glock Soft | Recorded glockenspiel with soft, medium, and loud mallet strikes. Soften the attack and tone for quiet passages. |
+| Chapel Glock Wide | Recorded glockenspiel with soft, medium, and loud mallet strikes. Broader stereo spread with more movement. |
+| Chapel Glock Bloom | Recorded glockenspiel with soft, medium, and loud mallet strikes. Slower onset and longer fade for overlapping chords. |
+| Chapel Glock Clear | Recorded glockenspiel with soft, medium, and loud mallet strikes. Faster attack and extra presence for a full band. |
+| Silver Chime Keys Stage | Pitched FM chimes with a softer attack and lingering metallic partials. Balanced for live playing. |
+| Silver Chime Keys Soft | Pitched FM chimes with a softer attack and lingering metallic partials. Soften the attack and tone for quiet passages. |
+| Silver Chime Keys Wide | Pitched FM chimes with a softer attack and lingering metallic partials. Broader stereo spread with more movement. |
+| Silver Chime Keys Bloom | Pitched FM chimes with a softer attack and lingering metallic partials. Slower onset and longer fade for overlapping chords. |
+| Silver Chime Keys Clear | Pitched FM chimes with a softer attack and lingering metallic partials. Faster attack and extra presence for a full band. |
+| Sunday Warm Vibes Stage | Recorded vibraphone with gentle tremolo and mellow overtones. Balanced for live playing. |
+| Sunday Warm Vibes Soft | Recorded vibraphone with gentle tremolo and mellow overtones. Soften the attack and tone for quiet passages. |
+| Sunday Warm Vibes Wide | Recorded vibraphone with gentle tremolo and mellow overtones. Broader stereo spread with more movement. |
+| Sunday Warm Vibes Bloom | Recorded vibraphone with gentle tremolo and mellow overtones. Slower onset and longer fade for overlapping chords. |
+| Sunday Warm Vibes Clear | Recorded vibraphone with gentle tremolo and mellow overtones. Faster attack and extra presence for a full band. |
 
 ## Cinematic textures
 
@@ -515,6 +700,16 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Prism Mallets Bloom | Soft glass resonances and rolling decay. Extended fade and room for overlapping notes. |
 | Prism Mallets Bright | Soft glass resonances and rolling decay. Clearer high harmonics to sit above a full band. |
 | Prism Mallets Floating | Soft glass resonances and rolling decay. Long, moving tail for sparse arrangements. |
+| Evening Choir Ooh Stage | Synthetic round-vowel choir, useful beneath a grand or behind a lead. Balanced for live playing. |
+| Evening Choir Ooh Soft | Synthetic round-vowel choir, useful beneath a grand or behind a lead. Soften the attack and tone for quiet passages. |
+| Evening Choir Ooh Wide | Synthetic round-vowel choir, useful beneath a grand or behind a lead. Broader stereo spread with more movement. |
+| Evening Choir Ooh Bloom | Synthetic round-vowel choir, useful beneath a grand or behind a lead. Slower onset and longer fade for overlapping chords. |
+| Evening Choir Ooh Clear | Synthetic round-vowel choir, useful beneath a grand or behind a lead. Faster attack and extra presence for a full band. |
+| Bowed Room Texture Stage | Granulated recorded violin with a soft pitch center and slowly evolving tails. Balanced for live playing. |
+| Bowed Room Texture Soft | Granulated recorded violin with a soft pitch center and slowly evolving tails. Soften the attack and tone for quiet passages. |
+| Bowed Room Texture Wide | Granulated recorded violin with a soft pitch center and slowly evolving tails. Broader stereo spread with more movement. |
+| Bowed Room Texture Bloom | Granulated recorded violin with a soft pitch center and slowly evolving tails. Slower onset and longer fade for overlapping chords. |
+| Bowed Room Texture Clear | Granulated recorded violin with a soft pitch center and slowly evolving tails. Faster attack and extra presence for a full band. |
 
 ## Woodwinds
 
@@ -542,6 +737,11 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Breath Flute Bloom | Recorded flute with lyrical vibrato. Extended fade and room for overlapping notes. |
 | Breath Flute Bright | Recorded flute with lyrical vibrato. Clearer high harmonics to sit above a full band. |
 | Breath Flute Floating | Recorded flute with lyrical vibrato. Long, moving tail for sparse arrangements. |
+| Chapel Breath Flute Stage | Recorded flute with measured onset, natural breath and a soft vibrato. Balanced for live playing. |
+| Chapel Breath Flute Soft | Recorded flute with measured onset, natural breath and a soft vibrato. Soften the attack and tone for quiet passages. |
+| Chapel Breath Flute Wide | Recorded flute with measured onset, natural breath and a soft vibrato. Broader stereo spread with more movement. |
+| Chapel Breath Flute Bloom | Recorded flute with measured onset, natural breath and a soft vibrato. Slower onset and longer fade for overlapping chords. |
+| Chapel Breath Flute Clear | Recorded flute with measured onset, natural breath and a soft vibrato. Faster attack and extra presence for a full band. |
 
 ## Brass
 
@@ -568,3 +768,110 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Harp Motion Bloom | Recorded harp plucks with a natural string decay. Extended fade and room for overlapping notes. |
 | Harp Motion Bright | Recorded harp plucks with a natural string decay. Clearer high harmonics to sit above a full band. |
 | Harp Motion Floating | Recorded harp plucks with a natural string decay. Long, moving tail for sparse arrangements. |
+
+## Worship performances
+
+A performance loads a complete mix across the eight-layer mixer. The 100 Worship Collection performances include full-keyboard stacks and split combinations.
+
+| Performance | Sounds and layout |
+| --- | --- |
+| Gospel Piano + Prayer Pad | Gospel Concert Grand Stage with Altar Silk Pad Stage. Full-keyboard layer. |
+| Gospel Piano + Organ Cloud | Gospel Concert Grand Soft with Soft Organ Cloud Pad Soft. Full-keyboard layer. |
+| Gospel Piano + Bowed Pad | Gospel Concert Grand Wide with Bowed Silk Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Piano + Candlelight | Gospel Concert Grand Bloom with Candlelight Analog Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Piano + Golden Pad | Gospel Concert Grand Clear with Golden Hour Pad Clear. Full-keyboard layer. |
+| Gospel EP + Warm Pad | Sunday Gospel EP Stage with Golden Hour Pad Stage. Full-keyboard layer. |
+| Gospel EP + Prayer Organ | Sunday Gospel EP Soft with Soft Organ Cloud Pad Bloom. Full-keyboard layer. |
+| Gospel EP + Blue Dawn | Sunday Gospel EP Wide with Blue Dawn Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel EP + Chapel Vowel | Sunday Gospel EP Bloom with Mercy Vowel Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel EP + Night Pad | Sunday Gospel EP Clear with Night Service Pad Stage. Full-keyboard layer. |
+| Grand + Chamber Strings | Sunday Studio Grand Stage with Sunday Chamber Violins Stage. Full-keyboard layer. |
+| Grand + Legato Cello | Sunday Studio Grand Soft with Gospel Cello Section Bloom. Full-keyboard layer. |
+| Grand + Solo Violin | Sunday Studio Grand Wide with Prayer Solo Violin Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Grand + Tremolo Strings | Sunday Studio Grand Bloom with Chapel Tremolo Violins Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Grand + Warm Cello | Sunday Studio Grand Clear with Sanctuary Solo Cello Stage. Full-keyboard layer. |
+| Chorus Piano + Surround Pad | Gospel Concert Grand Stage with Open Heaven Pad Wide. Full-keyboard layer. |
+| Chorus Piano + Glass Air | Gospel Concert Grand Soft with Prayer Glass Pad Wide. Full-keyboard layer. |
+| Chorus Piano + Vowel Spread | Gospel Concert Grand Wide with Mercy Vowel Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Chorus Piano + Bowed Room | Gospel Concert Grand Bloom with Bowed Room Texture Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Chorus Piano + Velvet Pulse | Gospel Concert Grand Clear with Floodlight Pulse Pad Wide. Full-keyboard layer. |
+| Choir Left / Sunday Grand | Sunday Studio Grand Stage with Prayer Choir Aah Stage. Left-hand split below C4. |
+| Choir Left / Airy Grand | Gospel Concert Grand Soft with Mercy Vowel Pad Wide. Left-hand split below C4. |
+| Choir Left / Evening Grand | Midnight Concert Grand Soft with Evening Choir Ooh Soft. Left-hand split below C4. |
+| Choir Left / Dark Grand | Midnight Concert Grand Bloom with Mercy Vowel Pad Soft. Left-hand split below C4. |
+| Choir Left / Open Grand | Gospel Concert Grand Clear with Prayer Choir Aah Clear. Left-hand split below C4. |
+| Midnight Grand + Air | Midnight Concert Grand Stage with Blue Dawn Pad Soft. Full-keyboard layer. |
+| Midnight Grand + Silken Glass | Midnight Concert Grand Soft with Prayer Glass Pad Bloom. Full-keyboard layer. |
+| Midnight Grand + Ribbons | Midnight Concert Grand Wide with Night Service Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Midnight Grand + Plucked Violin | Midnight Concert Grand Bloom with Pizzicato Chamber Violin Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Midnight Grand + Velvet Choir | Midnight Concert Grand Clear with Evening Choir Ooh Bloom. Full-keyboard layer. |
+| Upright Prayer + Candlelight | Chapel Knight Upright Stage with Candlelight Analog Pad Soft. Full-keyboard layer. |
+| Upright Prayer + Silk | Chapel Knight Upright Soft with Altar Silk Pad Bloom. Full-keyboard layer. |
+| Upright Prayer + Fifths | Chapel Knight Upright Wide with Sunday Fifths Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Upright Prayer + Organ | Chapel Knight Upright Bloom with Soft Organ Cloud Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Upright Prayer + Cello | Chapel Knight Upright Clear with Sanctuary Solo Cello Soft. Full-keyboard layer. |
+| Sunday Upright + Bowed Strings | Sunday Yamaha Upright Stage with Sunday Chamber Violins Wide. Full-keyboard layer. |
+| Sunday Upright + Silk | Sunday Yamaha Upright Soft with Altar Silk Pad Stage. Full-keyboard layer. |
+| Sunday Upright + Air | Sunday Yamaha Upright Wide with Blue Dawn Pad Clear. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Sunday Upright + Vibes | Sunday Yamaha Upright Bloom with Sunday Warm Vibes Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Sunday Upright + Breath | Sunday Yamaha Upright Clear with Chapel Breath Flute Stage. Full-keyboard layer. |
+| Glass Bridge + Air Pad | Glass Bridge EP Stage with Blue Dawn Pad Stage. Full-keyboard layer. |
+| Glass Bridge + Vibes | Glass Bridge EP Soft with Sunday Warm Vibes Wide. Full-keyboard layer. |
+| Glass Bridge + Night Pad | Glass Bridge EP Wide with Night Service Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Glass Bridge + Fifths | Glass Bridge EP Bloom with Sunday Fifths Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Glass Bridge + Soft Brass | Glass Bridge EP Clear with Amen Brass Soft. Full-keyboard layer. |
+| Amber Reed + Choir | Amber Reed EP Stage with Evening Choir Ooh Stage. Full-keyboard layer. |
+| Amber Reed + Pipe Flutes | Amber Reed EP Soft with Chapel Pipe Flutes Soft. Full-keyboard layer. |
+| Amber Reed + Bowed Air | Amber Reed EP Wide with Bowed Silk Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Amber Reed + Halo | Amber Reed EP Bloom with Open Heaven Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Amber Reed + Chapel Strings | Amber Reed EP Clear with Sunday Chamber Violins Soft. Full-keyboard layer. |
+| Piano and Mallets with Silver Chimes | Gospel Concert Grand Stage with Silver Chime Keys Soft. Full-keyboard layer. |
+| Piano and Mallets with Chapel Glock | Gospel Concert Grand Soft with Chapel Glock Stage. Full-keyboard layer. |
+| Piano and Mallets with Warm Vibes | Gospel Concert Grand Wide with Sunday Warm Vibes Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Piano and Mallets with Bell Halo | Gospel Concert Grand Bloom with Silver Chime Keys Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Piano and Mallets with Wide Glock | Gospel Concert Grand Clear with Chapel Glock Wide. Full-keyboard layer. |
+| Pipe Chapel + Cello | Chapel Pipe Flutes Stage with Sanctuary Solo Cello Wide. Full-keyboard layer. |
+| Pipe Chapel + Gentle Choir | Chapel Pipe Flutes Soft with Evening Choir Ooh Soft. Full-keyboard layer. |
+| Pipe Chapel + Low Pad | Chapel Pipe Flutes Wide with Candlelight Analog Pad Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Pipe Chapel + Open Fifth | Chapel Pipe Flutes Bloom with Sunday Fifths Pad Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Pipe Chapel + Flute Air | Chapel Pipe Flutes Clear with Chapel Breath Flute Soft. Full-keyboard layer. |
+| Full Sanctuary + Violins | Sanctuary Full Pipes Stage with Chapel Tremolo Violins Stage. Full-keyboard layer. |
+| Full Sanctuary + Singing Choir | Sanctuary Full Pipes Soft with Prayer Choir Aah Wide. Full-keyboard layer. |
+| Full Sanctuary + Cello Section | Sanctuary Full Pipes Wide with Gospel Cello Section Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Full Sanctuary + Halo | Sanctuary Full Pipes Bloom with Open Heaven Pad Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Full Sanctuary + Brass | Sanctuary Full Pipes Clear with Amen Brass Clear. Full-keyboard layer. |
+| Wide Worship Pad and Velvet | Altar Silk Pad Stage with Candlelight Analog Pad Wide. Full-keyboard layer. |
+| Wide Worship Pad and Choir | Altar Silk Pad Soft with Prayer Choir Aah Bloom. Full-keyboard layer. |
+| Wide Worship Pad and Vibes | Altar Silk Pad Wide with Sunday Warm Vibes Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Wide Worship Pad and Glass | Altar Silk Pad Bloom with Prayer Glass Pad Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Wide Worship Pad and Strings | Altar Silk Pad Clear with Sunday Chamber Violins Bloom. Full-keyboard layer. |
+| Violin Lead + Warm Analog | Prayer Solo Violin Stage with Candlelight Analog Pad Stage. Full-keyboard layer. |
+| Violin Lead + Choir | Prayer Solo Violin Soft with Evening Choir Ooh Wide. Full-keyboard layer. |
+| Violin Lead + Blue Air | Prayer Solo Violin Wide with Blue Dawn Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Violin Lead + Felt Upright | Prayer Solo Violin Bloom with Velvet Knight Upright Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Violin Lead + Soft Pipes | Prayer Solo Violin Clear with Chapel Pipe Flutes Stage. Full-keyboard layer. |
+| Cello Lead + Quiet Air | Sanctuary Solo Cello Stage with Blue Dawn Pad Soft. Full-keyboard layer. |
+| Cello Lead + Candlelight | Sanctuary Solo Cello Soft with Candlelight Analog Pad Bloom. Full-keyboard layer. |
+| Cello Lead + Vowel Pad | Sanctuary Solo Cello Wide with Mercy Vowel Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Cello Lead + Soft Upright | Sanctuary Solo Cello Bloom with Velvet Knight Upright Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Cello Lead + Organ Cloud | Sanctuary Solo Cello Clear with Soft Organ Cloud Pad Wide. Full-keyboard layer. |
+| Left-Hand Bass / Sunday EP | Sunday Gospel EP Stage with Soft Chapel Bass Stage. Left-hand split below C4. |
+| Left-Hand Bass / Dyno EP | Sunday Gospel EP Soft with Soft Chapel Bass Clear. Left-hand split below C4. |
+| Left-Hand Bass / Warm EP | Sunday Gospel EP Wide with Soft Chapel Bass Soft. Left-hand split below C4. |
+| Left-Hand Bass / Stereo EP | Sunday Gospel EP Bloom with Soft Chapel Bass Wide. Left-hand split below C4. |
+| Left-Hand Bass / Slow Keys | Sunday Gospel EP Clear with Soft Chapel Bass Bloom. Left-hand split below C4. |
+| Cello Left / Felt Grand | Midnight Concert Grand Soft with Sanctuary Solo Cello Soft. Left-hand split below C4. |
+| Cello Left / Studio Grand | Sunday Studio Grand Stage with Gospel Cello Section Stage. Left-hand split below C4. |
+| Cello Left / Wide Grand | Sunday Studio Grand Wide with Sanctuary Solo Cello Wide. Left-hand split below C4. |
+| Cello Left / Sunday Grand | Gospel Concert Grand Clear with Gospel Cello Section Clear. Left-hand split below C4. |
+| Cello Left / Prayer Grand | Midnight Concert Grand Bloom with Gospel Cello Section Bloom. Left-hand split below C4. |
+| Dyno Worship EP + Split Strings | Dyno Chapel EP Stage with Sunday Chamber Violins Clear. Left-hand split below C4. |
+| Dyno Worship EP + Gold Pad | Dyno Chapel EP Soft with Golden Hour Pad Bloom. Full-keyboard layer. |
+| Dyno Worship EP + Chorus Air | Dyno Chapel EP Wide with Blue Dawn Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Dyno Worship EP + Chimes | Dyno Chapel EP Bloom with Silver Chime Keys Clear. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Dyno Worship EP + Prayer Halo | Dyno Chapel EP Clear with Open Heaven Pad Soft. Full-keyboard layer. |
+| Gospel Drawbars + Brass Punch | Evening Drawbars Stage with Amen Brass Stage. Full-keyboard layer. |
+| Gospel Drawbars + Silk Pad | Evening Drawbars Soft with Altar Silk Pad Clear. Full-keyboard layer. |
+| Gospel Drawbars + Staccato Strings | Evening Drawbars Wide with Pizzicato Chamber Violin Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Drawbars + Wide Pipes | Evening Drawbars Bloom with Sanctuary Full Pipes Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Drawbars + Amber Keys | Evening Drawbars Clear with Amber Reed EP Clear. Full-keyboard layer. |

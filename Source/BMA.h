@@ -11,10 +11,10 @@ enum class SampleBank {
     none, wurli, pianet, electricGrand, ensemble, ocarina, pocketOcarina, recorder, flute, piccolo,
     clarinet, oboe, bassoon, trumpet, horn, trombone, harp, vibes, marimba, mbira, cello,
     violinSolo, violinSoloPizz, violinSoloTrem, violinSoloSpic, violinPizz, violinTrem, violinSpic,
-    celloPizz, celloTrem, celloSolo, celloSoloPizz, studioGrand, count
+    celloPizz, celloTrem, celloSolo, celloSoloPizz, studioGrand, knight, yamahaUpright, pipeQuiet, pipeFull, glock, count
 };
 enum class Texture { none, granular, choir, pulse, glass };
-enum class PadVoice { warm, velvet, air, organ, bowed, choir, glass, drift, fifth, octave, pulse, halo };
+enum class PadVoice { warm, velvet, air, organ, bowed, choir, glass, drift, fifth, octave, pulse, halo, satin, vowel, ember };
 struct Patch
 {
     const char* name;
@@ -130,9 +130,11 @@ inline constexpr Patch patches[] {
     { "Intimate Grand", Tone::piano, .010f, 2.2f, .10f, .46f, .18f, .21f, SampleBank::none, Texture::none, "Recorded grand with a soft low-velocity focus." },
     { "Stage Pop Grand", Tone::piano, .004f, 2.5f, .14f, .30f, .97f, .29f, SampleBank::none, Texture::none, "Brighter sampled grand for playing through a full arrangement." },
 #include "FactoryExpansion.inc"
+#include "WorshipPresets.inc"
 };
 constexpr int patchCount = static_cast<int>(std::size(patches));
-static_assert(patchCount == 500);
+constexpr int legacyPatchCount = 500;
+static_assert(patchCount == 700);
 
 juce::String layerID(int layer, const char* field);
 
@@ -164,6 +166,8 @@ public:
     juce::String sampleName(int layer);
     void applyPerformance(int index);
     void selectFactoryPatch(int layer, int index);
+    int getFactoryPatch(int layer) const noexcept;
+    static juce::String getPerformanceDescription(int index);
     void setPanelModulation(int value) noexcept;
     void setPanelPitch(int value) noexcept;
     int getModulation() const noexcept { return lastModulation.load(); }
@@ -181,6 +185,7 @@ public:
 private:
     struct Layer;
     static juce::AudioProcessorValueTreeState::ParameterLayout makeLayout();
+    void setLayerPatch(int layer, int index);
     std::array<std::unique_ptr<Layer>, layerCount> layers;
     juce::AudioFormatManager formats;
     juce::AudioBuffer<float> scratch;

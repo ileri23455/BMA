@@ -149,8 +149,24 @@ public:
     }
 
     void drawLinearSlider(Graphics& g, int x, int y, int width, int height, float position,
-                          float, float, Slider::SliderStyle kind, Slider&) override
+                          float, float, Slider::SliderStyle kind, Slider& slider) override
     {
+        if (slider.getComponentID() == "expression-wheel")
+        {
+            const auto middle = x + width * .5f;
+            const auto body = Rectangle<float>(middle - 11.f, static_cast<float>(y) - 2.f,
+                                                22.f, static_cast<float>(height) + 4.f);
+            g.setColour(Colour(0xff080e14));
+            g.fillRoundedRectangle(body, 4.f);
+            g.setColour(Colour(0xff324958));
+            g.drawRoundedRectangle(body.reduced(.5f), 4.f, 1.f);
+            g.setColour(Colour(0xff172732));
+            g.drawVerticalLine(roundToInt(middle), body.getY() + 4.f, body.getBottom() - 4.f);
+            g.setColour(Colour(0xffe6f4f4));
+            g.fillRoundedRectangle(middle - 7.f, position - 1.5f, 14.f, 3.f, 1.f);
+            return;
+        }
+
         if (kind == Slider::LinearVertical)
         {
             const auto centre = x + width * .5f;
@@ -267,7 +283,6 @@ public:
         panAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("pan"), pan);
         toneAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("tone"), tone);
         octaveAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("octave"), octave);
-        patchParameter = owner.parameters.getRawParameterValue(id("patch"));
         update();
     }
 
@@ -277,17 +292,26 @@ public:
     void update()
     {
         const auto file = owner.sampleName(layer);
-        if (importedName == file && lastPatch == (patchParameter != nullptr ? roundToInt(patchParameter->load()) : -1)
-            && lastState == enabled.getToggleState())
+        const int patch = owner.getFactoryPatch(layer);
+        const auto low = roundToInt(owner.parameters.getRawParameterValue(layerID(layer, "lowNote"))->load());
+        const auto high = roundToInt(owner.parameters.getRawParameterValue(layerID(layer, "highNote"))->load());
+        if (importedName == file && lastPatch == patch && lastState == enabled.getToggleState()
+            && lastLow == low && lastHigh == high)
             return;
 
         importedName = file;
-        lastPatch = patchParameter != nullptr ? roundToInt(patchParameter->load()) : -1;
+        lastPatch = patch;
+        lastLow = low;
+        lastHigh = high;
         lastState = enabled.getToggleState();
         enabled.setButtonText(String(layer + 1));
         const auto& current = patches[jmax(0, lastPatch)];
         sound.setButtonText(importedName.isEmpty() ? String(current.name).replace(" Pad ", " Pad\n") : importedName);
-        sound.setTooltip(importedName.isEmpty() ? String(current.name) + "\n" + current.description : importedName);
+        auto tooltip = importedName.isEmpty() ? String(current.name) + "\n" + current.description : importedName;
+        if (low > 0 || high < 127)
+            tooltip += "\nKey range: " + MidiMessage::getMidiNoteName(low, true, true, 4)
+                + "-" + MidiMessage::getMidiNoteName(high, true, true, 4);
+        sound.setTooltip(tooltip);
         repaint();
     }
 
@@ -381,8 +405,7 @@ private:
     TextButton enabled, sample { "Sample..." };
     TextButton sound;
     Slider level, pan, tone, octave;
-    std::atomic<float>* patchParameter = nullptr;
-    int lastPatch = -1;
+    int lastPatch = -1, lastLow = -1, lastHigh = -1;
     bool lastState = false;
     String importedName;
     std::unique_ptr<FileChooser> chooser;
@@ -393,16 +416,20 @@ private:
 class SoundBrowser final : public Component, private ListBoxModel
 {
 public:
-    SoundBrowser(Processor& instrument, int targetLayer, int selectedPatch, Tone initialFamily) : owner(instrument), results("Factory sounds")
+    SoundBrowser(Processor& instrument, int targetLayer, int selectedPatch, Tone initialFamily, bool showPerformances)
+        : owner(instrument), results("Factory presets")
     {
         setLookAndFeel(&style);
         setOpaque(true);
         search.setFont(font(16.f));
-        search.setTextToShowWhenEmpty("Search violin, cello, velvet pad, ocarina...", muted);
+        search.setTextToShowWhenEmpty("Search gospel, grand, choir, velvet pad...", muted);
         category.addItem("All families", 1);
         for (int group = 0; group < static_cast<int>(Tone::count); ++group)
             category.addItem(familyName(static_cast<Tone>(group)), group + 2);
-        category.setSelectedId(initialFamily == Tone::count ? 1 : static_cast<int>(initialFamily) + 2, dontSendNotification);
+        category.addSeparator();
+        category.addItem("Performances", performanceCategory);
+        category.setSelectedId(showPerformances ? performanceCategory
+            : initialFamily == Tone::count ? 1 : static_cast<int>(initialFamily) + 2, dontSendNotification);
         category.setTitle("Filter by sound family");
         category.onChange = [this] { updateResults(); };
         addAndMakeVisible(category);
@@ -425,14 +452,18 @@ public:
         {
             if (isPositiveAndBelow(results.getSelectedRow(), matches.size()))
             {
-                owner.selectFactoryPatch(layer.getSelectedItemIndex(), matches[results.getSelectedRow()]);
+                const auto index = matches[results.getSelectedRow()];
+                if (browsingPerformances())
+                    owner.applyPerformance(index);
+                else
+                    owner.selectFactoryPatch(layer.getSelectedItemIndex(), index);
                 if (auto* dialog = findParentComponentOfClass<DialogWindow>())
                     dialog->exitModalState(1);
             }
         };
         updateResults();
         setSize(770, 492);
-        if (const auto row = matches.indexOf(selectedPatch); row >= 0)
+        if (const auto row = matches.indexOf(selectedPatch); !showPerformances && row >= 0)
         {
             results.selectRow(row);
             results.scrollToEnsureRowIsOnscreen(row);
@@ -461,7 +492,9 @@ public:
         g.fillAll();
         drawWordmark(g, { 24.f, 16.f, 116.f, 38.f });
         text(g, "SOUND LIBRARY", { 153, 21, 245, 23 }, 15.f, muted, true);
-        text(g, String(matches.size()) + " / " + String(patchCount) + " presets", { 425, 76, 320, 38 }, 12.f, muted);
+        const int total = browsingPerformances() ? Processor::performanceNames.size() : patchCount;
+        text(g, String(matches.size()) + " / " + String(total)
+                 + (browsingPerformances() ? " performances" : " sounds"), { 425, 76, 320, 38 }, 12.f, muted);
         g.setColour(Colour(0xff1a2738));
         g.fillRoundedRectangle(Rectangle<float>(424.f, 128.f, 322.f, 265.f), 10.f);
 
@@ -469,6 +502,18 @@ public:
         if (!isPositiveAndBelow(row, matches.size()))
         {
             text(g, "No matching sounds", { 442, 152, 280, 38 }, 17.f, ink, true);
+            return;
+        }
+
+        if (browsingPerformances())
+        {
+            const auto index = matches[row];
+            text(g, "PERFORMANCE", { 442, 147, 278, 26 }, 12.f, mint, true);
+            text(g, Processor::performanceNames[index], { 442, 178, 281, 44 }, 25.f, ink, true);
+            g.setColour(muted);
+            g.setFont(font(15.f));
+            g.drawFittedText(Processor::getPerformanceDescription(index), { 442, 232, 280, 100 },
+                             Justification::topLeft, 5);
             return;
         }
 
@@ -483,6 +528,9 @@ public:
     }
 
 private:
+    static constexpr int performanceCategory = static_cast<int>(Tone::count) + 2;
+    bool browsingPerformances() const { return category.getSelectedId() == performanceCategory; }
+
     int getNumRows() override { return matches.size(); }
 
     void paintListBoxItem(int row, Graphics& g, int width, int height, bool selected) override
@@ -492,6 +540,12 @@ private:
 
         if (selected)
             g.fillAll(Colour(0xff2e4657));
+        if (browsingPerformances())
+        {
+            text(g, Processor::performanceNames[matches[row]], { 12, 0, width - 22, height }, 15.f, ink, selected);
+            return;
+        }
+
         const auto& patch = patches[matches[row]];
         text(g, patch.name, { 12, 0, width - 146, height }, 14.f, ink, selected);
         text(g, familyName(patch.tone), { width - 127, 0, 115, height }, 11.f, familyColour(patch.tone), false,
@@ -514,17 +568,32 @@ private:
     {
         matches.clear();
         const auto keywords = StringArray::fromTokens(search.getText().trim(), " ", "");
-        const int family = category.getSelectedId() - 2;
-        for (int i = 0; i < patchCount; ++i)
+        const auto includesKeywords = [&](const String& searchable)
         {
-            const auto& patch = patches[i];
-            const auto searchable = String(patch.name) + " " + familyName(patch.tone) + " " + patch.description;
-            if (family >= 0 && static_cast<int>(patch.tone) != family)
-                continue;
-            if (std::all_of(keywords.begin(), keywords.end(),
-                            [&](const auto& keyword) { return searchable.containsIgnoreCase(keyword); }))
-                matches.add(i);
+            return std::all_of(keywords.begin(), keywords.end(),
+                               [&](const auto& keyword) { return searchable.containsIgnoreCase(keyword); });
+        };
+        if (browsingPerformances())
+        {
+            for (int i = 0; i < Processor::performanceNames.size(); ++i)
+                if (includesKeywords(Processor::performanceNames[i] + " " + Processor::getPerformanceDescription(i)))
+                    matches.add(i);
         }
+        else
+        {
+            const int family = category.getSelectedId() - 2;
+            for (int i = 0; i < patchCount; ++i)
+            {
+                const auto& patch = patches[i];
+                if (family >= 0 && static_cast<int>(patch.tone) != family)
+                    continue;
+                if (includesKeywords(String(patch.name) + " " + familyName(patch.tone) + " " + patch.description))
+                    matches.add(i);
+            }
+        }
+
+        layer.setVisible(!browsingPerformances());
+        load.setButtonText(browsingPerformances() ? "Load performance" : "Load and enable");
 
         results.deselectAllRows();
         results.updateContent();
@@ -563,21 +632,8 @@ public:
             };
             addAndMakeVisible(audioSettings);
         }
-        performance.setTextWhenNothingSelected("Load performance...");
-        performance.setTitle("Factory performances");
-        performance.addItemList(Processor::performanceNames, 1);
-        performance.onChange = [this]
-        {
-            const int index = performance.getSelectedItemIndex();
-            if (index >= 0)
-            {
-                owner.applyPerformance(index);
-                performance.setTextWhenNothingSelected(Processor::performanceNames[index]);
-            }
-            performance.setSelectedId(0, dontSendNotification);
-            for (const auto& layer : cards)
-                layer->update();
-        };
+        performance.setTooltip("Browse layered and split presets");
+        performance.onClick = [this] { showSoundBrowser(0, Tone::count, true); };
         addAndMakeVisible(performance);
         files.setTooltip("Open or save a BMA performance");
         files.onClick = [this] { showFileMenu(); };
@@ -598,40 +654,26 @@ public:
         stringSounds.onClick = [this] { showSoundBrowser(2, Tone::strings); };
         addAndMakeVisible(stringSounds);
 
-        modDown.setTitle("Decrease modulation");
-        modUp.setTitle("Increase modulation");
-        modValue.setTitle("Reset modulation");
-        modValue.setTooltip("MIDI CC1. Click to reset.");
-        modDown.setRepeatSpeed(400, 100, 50);
-        modUp.setRepeatSpeed(400, 100, 50);
-        modDown.onClick = [this] { owner.setPanelModulation(owner.getModulation() - 8); refreshExpression(); };
-        modUp.onClick = [this] { owner.setPanelModulation(owner.getModulation() + 8); refreshExpression(); };
-        modValue.onClick = [this] { owner.setPanelModulation(0); refreshExpression(); };
-
-        pitchDown.setTitle("Hold to bend pitch down");
-        pitchUp.setTitle("Hold to bend pitch up");
-        pitchValue.setTitle("Current pitch bend in cents");
-        pitchValue.setJustificationType(Justification::centred);
-        pitchValue.setColour(Label::backgroundColourId, background);
-        pitchValue.setColour(Label::textColourId, ink);
-        pitchValue.setFont(font(12.f, true));
-        pitchValue.setTooltip("MIDI pitch bend. Range: two semitones.");
-        const auto movePitch = [this]
+        for (auto* control : { &pitchWheel, &modWheel })
         {
-            const int next = pitchUp.isDown() ? 16383 : pitchDown.isDown() ? 0 : -1;
-            if (next != heldPitch)
-            {
-                heldPitch = next;
-                owner.setPanelPitch(next == -1 ? 8192 : next);
-                refreshExpression();
-            }
-        };
-        pitchDown.onStateChange = movePitch;
-        pitchUp.onStateChange = movePitch;
-        for (auto* control : { static_cast<Component*>(&modDown), static_cast<Component*>(&modValue),
-                               static_cast<Component*>(&modUp), static_cast<Component*>(&pitchDown),
-                               static_cast<Component*>(&pitchValue), static_cast<Component*>(&pitchUp) })
+            control->setSliderStyle(Slider::LinearVertical);
+            control->setTextBoxStyle(Slider::NoTextBox, false, 0, 0);
+            control->setComponentID("expression-wheel");
+            control->setScrollWheelEnabled(false);
             addAndMakeVisible(*control);
+        }
+        pitchWheel.setRange(0, 16383, 1);
+        pitchWheel.setTitle("Pitch bend");
+        pitchWheel.setTooltip("Drag to bend pitch by up to two semitones. Release to center.");
+        pitchWheel.setDoubleClickReturnValue(true, 8192);
+        pitchWheel.onValueChange = [this] { owner.setPanelPitch(roundToInt(pitchWheel.getValue())); };
+        pitchWheel.onDragEnd = [this] { pitchWheel.setValue(8192, sendNotificationSync); };
+
+        modWheel.setRange(0, 127, 1);
+        modWheel.setTitle("Modulation");
+        modWheel.setTooltip("Adjust MIDI CC1 modulation. Double-click to reset.");
+        modWheel.setDoubleClickReturnValue(true, 0);
+        modWheel.onValueChange = [this] { owner.setPanelModulation(roundToInt(modWheel.getValue())); };
         refreshExpression();
 
         setupSlider(output, "Output");
@@ -685,7 +727,7 @@ public:
 
     ~Editor() override
     {
-        if (heldPitch != -1)
+        if (pitchWheel.isMouseButtonDown())
             owner.setPanelPitch(8192);
         if (browserDialog != nullptr)
             browserDialog->exitModalState(0);
@@ -702,16 +744,12 @@ public:
         const int right = getWidth() - 28;
         files.setBounds(right - 58, 24, 58, 34);
         audioSettings.setBounds(right - 175, 24, 108, 34);
-        padSounds.setBounds(608, 24, 105, 34);
-        stringSounds.setBounds(721, 24, 74, 34);
+        padSounds.setBounds(405, 24, 105, 34);
+        stringSounds.setBounds(518, 24, 74, 34);
         transposePanel = { 176, 14, 101, 54 };
         octavePanel = { 285, 14, 91, 54 };
-        modPanel = { 384, 14, 91, 54 };
-        pitchPanel = { 483, 14, 101, 54 };
         layoutControlPanel(transposePanel, transposeDown, transposeValue, transposeUp);
         layoutControlPanel(octavePanel, octaveDown, octaveValue, octaveUp);
-        layoutControlPanel(modPanel, modDown, modValue, modUp);
-        layoutControlPanel(pitchPanel, pitchDown, pitchValue, pitchUp);
 
         const int top = 96;
         const int bottom = getHeight() - 119;
@@ -744,8 +782,11 @@ public:
         scopeArea = masterArea.withTrimmedTop(jmin(265, bankHeight - 213)).withHeight(61).reduced(12, 0);
         meterArea = masterArea.withTrimmedTop(jmin(363, bankHeight - 106)).withHeight(36).withTrimmedLeft(27).withTrimmedRight(13);
         midiIndicator = { masterArea.getX() + 16, bottom - 41, masterArea.getWidth() - 32, 29 };
-        keys.setBounds(26, getHeight() - 98, getWidth() - 52, 72);
-        keys.setKeyWidth(static_cast<float>(getWidth() - 52) / 29.0f);
+        expressionPanel = { 26, getHeight() - 98, 96, 72 };
+        pitchWheel.setBounds(expressionPanel.getX() + 10, expressionPanel.getY() + 4, 33, 48);
+        modWheel.setBounds(expressionPanel.getX() + 53, expressionPanel.getY() + 4, 33, 48);
+        keys.setBounds(132, getHeight() - 98, getWidth() - 158, 72);
+        keys.setKeyWidth(static_cast<float>(keys.getWidth()) / 29.0f);
     }
 
     void paint(Graphics& g) override
@@ -771,8 +812,6 @@ public:
         drawWordmark(g, { 28.f, 13.f, 135.f, 60.f });
         drawControlPanel(g, transposePanel, "TRANSPOSE");
         drawControlPanel(g, octavePanel, "OCTAVE");
-        drawControlPanel(g, modPanel, "MODULATION");
-        drawControlPanel(g, pitchPanel, "PITCH BEND");
 
         auto bezel = displayArea.toFloat();
         g.setColour(Colour(0xff0a1822));
@@ -789,7 +828,7 @@ public:
         g.drawRoundedRectangle(glass, 5.f, 1.f);
         text(g, "LAYER MIXER", displayArea.withTrimmedLeft(18).withTrimmedTop(10).withWidth(152).withHeight(23),
              20.f, ink, true);
-        text(g, String(patchCount) + " FACTORY PRESETS",
+        text(g, String(patchCount + Processor::performanceNames.size()) + " FACTORY PRESETS",
              displayArea.withTrimmedLeft(18).withTrimmedTop(34).withWidth(152).withHeight(16), 12.f, mint, true);
 
         drawModule(g, effectsArea, "STEREO EFFECTS");
@@ -812,7 +851,11 @@ public:
         text(g, "MIDI INPUT", midiIndicator.withTrimmedLeft(28), 13.f, midiGlow > 0 ? mint : muted, true);
 
         g.setColour(Colour(0xff0c1924));
-        g.fillRoundedRectangle(keys.getBounds().toFloat().expanded(5.f), 4.f);
+        g.fillRoundedRectangle(keys.getBounds().getUnion(expressionPanel).toFloat().expanded(5.f), 4.f);
+        g.setColour(Colour(0xff263d4a));
+        g.drawRoundedRectangle(expressionPanel.toFloat().reduced(.5f), 5.f, 1.f);
+        text(g, "PITCH", pitchWheel.getBounds().translated(0, 48).withHeight(16), 11.f, muted, true, Justification::centred);
+        text(g, "MOD", modWheel.getBounds().translated(0, 48).withHeight(16), 11.f, muted, true, Justification::centred);
         text(g, String::fromUTF8("\xc2\xa9 boazysax music"), { 27, getHeight() - 22, 185, 16 }, 11.f, ink);
         drawScope(g);
         for (int channel = 0; channel < 2; ++channel)
@@ -857,7 +900,7 @@ private:
         return attachment;
     }
 
-    void showSoundBrowser(int layer = 0, Tone family = Tone::count)
+    void showSoundBrowser(int layer = 0, Tone family = Tone::count, bool showPerformances = false)
     {
         if (browserDialog != nullptr)
         {
@@ -869,7 +912,7 @@ private:
         options.dialogTitle = "BMA Sound Library";
         options.dialogBackgroundColour = Colour(0xff182537);
         options.componentToCentreAround = this;
-        options.content.setOwned(new SoundBrowser(owner, layer, cards[layer]->selectedPatch(), family));
+        options.content.setOwned(new SoundBrowser(owner, layer, cards[layer]->selectedPatch(), family, showPerformances));
         options.escapeKeyTriggersCloseButton = true;
         options.useNativeTitleBar = true;
         options.resizable = false;
@@ -896,13 +939,10 @@ private:
 
     void refreshExpression()
     {
-        const auto modulation = owner.getModulation();
-        const auto bend = owner.getPitch() - 8192;
-        const auto cents = roundToInt(200.f * bend / 8192.f);
-        modValue.setButtonText(String(modulation));
-        pitchValue.setText(cents > 0 ? "+" + String(cents) : String(cents), dontSendNotification);
-        modDown.setEnabled(modulation > 0);
-        modUp.setEnabled(modulation < 127);
+        if (!pitchWheel.isMouseButtonDown())
+            pitchWheel.setValue(owner.getPitch(), dontSendNotification);
+        if (!modWheel.isMouseButtonDown())
+            modWheel.setValue(owner.getModulation(), dontSendNotification);
     }
 
     void drawModule(Graphics& g, Rectangle<int> area, const char* title)
@@ -1020,17 +1060,14 @@ private:
     Processor& owner;
     Style style;
     TooltipWindow tooltips { this, 550 };
-    ComboBox performance;
+    TextButton performance { "Performances" };
     TextButton files { "File" };
     TextButton audioSettings { "Audio / MIDI" };
     TextButton sounds { "Sound Library" };
     TextButton padSounds { "Worship Pads" };
     TextButton stringSounds { "Strings" };
     SafePointer<DialogWindow> browserDialog;
-    TextButton modDown { "-" }, modValue { "0" }, modUp { "+" };
-    TextButton pitchDown { "-" }, pitchUp { "+" };
-    Label pitchValue;
-    int heldPitch = -1;
+    Slider pitchWheel, modWheel;
     TextButton transposeDown { "-" }, transposeValue { "0" }, transposeUp { "+" };
     TextButton octaveDown { "-" }, octaveValue { "0" }, octaveUp { "+" };
     std::unique_ptr<ParameterAttachment> transposeControl, octaveControl;
@@ -1040,7 +1077,7 @@ private:
     std::array<std::unique_ptr<LayerCard>, layerCount> cards;
     MidiKeyboardComponent keys;
     Rectangle<int> effectsArea, masterArea, displayArea, scopeArea, meterArea, midiIndicator;
-    Rectangle<int> transposePanel, octavePanel, modPanel, pitchPanel;
+    Rectangle<int> transposePanel, octavePanel, expressionPanel;
     std::array<float, 2> displayedPeaks {};
     unsigned lastMidi = 0;
     int midiGlow = 0;

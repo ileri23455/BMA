@@ -1,19 +1,18 @@
 # BMA
 
-BMA combines up to eight sounds on one keyboard. The library includes 500 factory presets and 19 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+BMA combines up to eight sounds on one keyboard. The library includes 700 individual sounds and 119 performance presets, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
 
 ## Play
 
-Open **Sound Library** to search by name or description and filter by family. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for all 500 presets, including the performance variations.
+Open **Sound Library** to search by name or description and filter by family. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for the individual sounds and the Worship Collection performances.
 
-**MOD − / +** changes modulation in steps, and the number resets it to zero. A MIDI modulation wheel (CC1) gives continuous control. Hold **PITCH BEND − / +** to bend two semitones, then release to return to center. External MIDI pitch bend updates the display and bends active and new notes on the incoming MIDI channel.
-
+Drag the vertical **PITCH** slider beside the keyboard to bend up or down by two semitones. It returns to center when released. The **MOD** slider controls modulation and stays at the position you set. Double-click **MOD** to reset it. External MIDI pitch bend and CC1 update the sliders and the instrument.
 
 - Use **Octave −/+** to shift all layers up or down by up to two octaves. Click its value to reset. Each layer’s **Oct** setting adds to the global shift.
 - Use **Transpose −/+** to shift all layers in semitone steps, up to 24 semitones in either direction. Click its value to reset. New notes use the new pitch and held notes release normally.
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
 - Click a layer’s sound name to browse with that layer already selected. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
-- Pick a factory performance to replace the current layer setup. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
+- Open **Performances** and search for a complete layer setup. For example, **Gospel Piano + Prayer Pad** layers a concert grand and a warm pad. **Choir Left / Sunday Grand** gives you a synthesized choir below C4 and a grand on the right. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
 - The **Stereo Effects** panel controls reverb mix, room size, chorus, tempo-synced delay, and warmth. Standalone delay uses 100 BPM. The **Master Output** panel controls volume and shows the waveform and stereo output meters.
 - Try **Quiet Prayer** for a soft pad that sits behind vocals, **Sanctuary Piano** for concert grand with warm pads, or **Cello Prayer** for recorded cello with a soft cushion. The worship demo plays Quiet Prayer, Sanctuary Piano, solo violin, solo cello, and Strings in Worship in that order.
 
@@ -63,7 +62,7 @@ The Concert Grand and related C5 presets use **Salamander Grand Piano V3** by Al
 
 The flute, piccolo, clarinet, oboe, bassoon, trumpet, French horn, trombone, harp, marimba, cello and violin ensembles, solo violin articulations, and the granular sources use recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
 
-The ocarinas, alto recorder, vibraphone, mbira, and close-miked Studio B Grand use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
+The ocarinas, alto recorder, vibraphone, mbira, Studio B Grand, Knight and Yamaha uprights, pipe organs, and glockenspiel use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
 
 **Solo Cello Arco** and **Solo Cello Pizzicato** use the University of Iowa Electronic Music Studios’ cello recordings from the Musical Instrument Samples project, directed by Lawrence Fritts. BMA selected and tuned the recordings, resampled them, and built sustain loops for the bowed takes. [University of Iowa cello recordings](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html)
 

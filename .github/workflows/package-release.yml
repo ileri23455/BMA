@@ -28,7 +28,7 @@ jobs:
         run: python3 scripts/package-release.py builds dist
       - name: Prepare downloadable demos
         run: |
-          for category in stage textures voices worship; do
+          for category in stage textures voices worship gospel; do
             input="builds/BMA-$category-demo.wav"
             if test -f "$input"; then
               if command -v ffmpeg >/dev/null; then

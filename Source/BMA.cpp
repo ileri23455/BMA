@@ -3,6 +3,7 @@
 #include "StageAssets.h"
 #include "PaletteAssets.h"
 #include "BowsAssets.h"
+#include "WorshipAssets.h"
 #include <map>
 #include <cmath>
 #include <string_view>
@@ -134,16 +135,36 @@ public:
         }
     }
 
-    const Recording* choose(int note, float velocity) const noexcept
+    const Recording* choose(int note, float velocity, const Recording** upper, float& upperMix) const noexcept
     {
         if (note < 21 || note > 108)
             return nullptr;
 
         const auto closest = static_cast<size_t>((note - grandRoots[0] + 1) / 3);
         constexpr float thresholds[] { .22f, .38f, .54f, .69f, .84f };
-        const auto zone = std::upper_bound(std::begin(thresholds), std::end(thresholds), velocity)
-            - std::begin(thresholds);
-        const auto& take = takes[closest][static_cast<size_t>(zone)];
+        auto zone = static_cast<size_t>(std::upper_bound(std::begin(thresholds), std::end(thresholds), velocity)
+                                       - std::begin(thresholds));
+        if (upper != nullptr)
+        {
+            constexpr float transition = .045f;
+            for (size_t boundary = 0; boundary < std::size(thresholds); ++boundary)
+            {
+                if (std::abs(velocity - thresholds[boundary]) >= transition)
+                    continue;
+
+                const auto& lowerTake = takes[closest][boundary];
+                const auto& upperTake = takes[closest][boundary + 1];
+                if (lowerTake.samples() > 1 && upperTake.samples() > 1)
+                {
+                    zone = boundary;
+                    *upper = &upperTake;
+                    const float t = (velocity - thresholds[boundary] + transition) / (2.f * transition);
+                    upperMix = t * t * (3.f - 2.f * t);
+                }
+                break;
+            }
+        }
+        const auto& take = takes[closest][zone];
         return take.samples() > 1 ? &take : nullptr;
     }
 
@@ -172,6 +193,7 @@ public:
         addRegions(StageAssets::StageMap_txt, StageAssets::StageMap_txtSize, StageAssets::getNamedResource);
         addRegions(PaletteAssets::PaletteMap_txt, PaletteAssets::PaletteMap_txtSize, PaletteAssets::getNamedResource);
         addRegions(BowsAssets::BowsMap_txt, BowsAssets::BowsMap_txtSize, BowsAssets::getNamedResource);
+        addRegions(WorshipAssets::WorshipMap_txt, WorshipAssets::WorshipMap_txtSize, WorshipAssets::getNamedResource);
     }
 
     const StageRegion* choose(SampleBank bank, int note, float velocity) const noexcept
@@ -195,7 +217,8 @@ private:
             "flute", "piccolo", "clarinet", "oboe", "bassoon", "trumpet", "horn", "trombone",
             "harp", "vibes", "marimba", "mbira", "cello",
             "violinSolo", "violinSoloPizz", "violinSoloTrem", "violinSoloSpic", "violinPizz", "violinTrem",
-            "violinSpic", "celloPizz", "celloTrem", "celloSolo", "celloSoloPizz", "studioGrand"
+            "violinSpic", "celloPizz", "celloTrem", "celloSolo", "celloSoloPizz", "studioGrand",
+            "knight", "yamahaUpright", "pipeQuiet", "pipeFull", "glock"
         };
         for (const auto& row : juce::StringArray::fromLines(mapping))
         {
@@ -254,6 +277,14 @@ struct SampleSound final : juce::SynthesiserSound
 class Engine final : public juce::Synthesiser
 {
 public:
+    Engine(const std::atomic<float>& low, const std::atomic<float>& high) : lowNote(low), highNote(high) {}
+
+    void noteOn(int channel, int note, float velocity) override
+    {
+        if (note >= juce::roundToInt(lowNote.load()) && note <= juce::roundToInt(highNote.load()))
+            juce::Synthesiser::noteOn(channel, note, velocity);
+    }
+
     void replaceSound(juce::SynthesiserSound* source)
     {
         const juce::ScopedLock guard(lock);
@@ -289,17 +320,25 @@ private:
         juce::Synthesiser::handleMidiEvent(midi);
     }
 
+    const std::atomic<float>& lowNote;
+    const std::atomic<float>& highNote;
     std::array<int, 16> modulation {};
 };
+
+int combinedPatch(const std::atomic<float>& original, const std::atomic<float>& expansion) noexcept
+{
+    const int bankValue = juce::roundToInt(expansion.load());
+    return bankValue == 0 ? juce::roundToInt(original.load()) : legacyPatchCount + bankValue - 1;
+}
 
 struct Voice final : juce::SynthesiserVoice
 {
     Voice(const Tables& waveTables, const GrandBank& grand, const StageBank& stage,
-          std::atomic<float>& selection,
+          std::atomic<float>& selection, std::atomic<float>& expansion,
           std::atomic<float>& shift, std::atomic<float>& globalShift, std::atomic<float>& globalOctaveShift,
           const std::array<int, 16>& channels)
-        : tables(waveTables), piano(grand), stageSounds(stage), patchIndex(selection), octave(shift),
-          transpose(globalShift), globalOctave(globalOctaveShift), channelModulation(channels) {}
+        : tables(waveTables), piano(grand), stageSounds(stage), patchIndex(selection), expansionIndex(expansion),
+          octave(shift), transpose(globalShift), globalOctave(globalOctaveShift), channelModulation(channels) {}
     bool canPlaySound(juce::SynthesiserSound* sound) override
     {
         return dynamic_cast<FactorySound*>(sound) != nullptr || dynamic_cast<SampleSound*>(sound) != nullptr;
@@ -314,14 +353,19 @@ struct Voice final : juce::SynthesiserVoice
             finish();
             return;
         }
-        patch = &patches[juce::roundToInt(patchIndex.load())];
+        const int index = combinedPatch(patchIndex, expansionIndex);
+        const bool worshipCollection = index >= legacyPatchCount;
+        patch = &patches[index];
         const auto* imported = dynamic_cast<SampleSound*>(sound);
         const auto* region = imported == nullptr ? stageSounds.choose(patch->bank, note, velocity) : nullptr;
         factoryGrand = imported == nullptr && region == nullptr && patch->bank == SampleBank::none
             && patch->tone == Tone::piano;
         const auto playingVelocity = juce::jlimit(0.f, 1.f, velocity + (patch->colour - .67f) * .28f);
+        velocitySample = nullptr;
+        velocityMix = 0.f;
         sample = imported != nullptr ? &imported->recording
-            : region != nullptr ? region->recording : factoryGrand ? piano.choose(note, playingVelocity) : nullptr;
+            : region != nullptr ? region->recording
+            : factoryGrand ? piano.choose(note, playingVelocity, worshipCollection ? &velocitySample : nullptr, velocityMix) : nullptr;
         factoryGrand = factoryGrand && sample != nullptr;
         factoryStage = region != nullptr;
         paletteRecording = factoryStage && patch->bank >= SampleBank::ocarina;
@@ -368,7 +412,8 @@ struct Voice final : juce::SynthesiserVoice
         if (factoryStage)
         {
             const bool bowed = patch->bank == SampleBank::ensemble || patch->bank == SampleBank::cello;
-            sampleGain = region->gain * (paletteRecording ? 2.5f : bowed ? 1.8f : 2.25f);
+            const bool newPiano = patch->bank == SampleBank::knight || patch->bank == SampleBank::yamahaUpright;
+            sampleGain = region->gain * (newPiano ? 1.9f : paletteRecording ? 2.5f : bowed ? 1.8f : 2.25f);
         }
 
         sampleRatio = 0.0;
@@ -401,7 +446,8 @@ struct Voice final : juce::SynthesiserVoice
         band = juce::jlimit(0, bandCount - 1, static_cast<int>(std::ceil(std::log2(hz * 1.16f / 18.f * 48000.f / static_cast<float>(getSampleRate())))));
         env.reset();
         env.setSampleRate(getSampleRate());
-        const bool shapedSample = paletteRecording || (factoryStage && patch->bank == SampleBank::ensemble);
+        const bool shapedSample = paletteRecording || (factoryStage && patch->bank == SampleBank::ensemble)
+            || (worshipCollection && (factoryGrand || factoryStage));
         if (sample == nullptr || shapedSample)
             env.setParameters({ patch->attack, patch->decay, patch->sustain, patch->release });
         else
@@ -473,6 +519,16 @@ struct Voice final : juce::SynthesiserVoice
                     const float mix = static_cast<float>(intoFade / crossfade);
                     l += mix * (sample->read(0, mixedPosition) - l);
                     r += mix * (sample->read(sample->channels() - 1, mixedPosition) - r);
+                }
+
+                if (velocitySample != nullptr)
+                {
+                    // Both Salamander takes at this root share the same sample rate and pitch.
+                    const float upperL = index < velocitySample->samples() - 1 ? velocitySample->read(0, samplePos) : 0.f;
+                    const float upperR = index < velocitySample->samples() - 1
+                        ? velocitySample->read(velocitySample->channels() - 1, samplePos) : 0.f;
+                    l += velocityMix * (upperL - l);
+                    r += velocityMix * (upperR - r);
                 }
 
                 if (factoryGrand || factoryStage)
@@ -687,6 +743,28 @@ private:
                 centre += (.20f + .13f * swell) * overtone;
                 blendWaves(sine, .55f);
                 break;
+            case PadVoice::satin:
+                leftWave = osc(triangle, phaseB + .08f * swell);
+                rightWave = osc(triangle, phaseC - .08f * swell);
+                centre = .38f * fundamental + .18f * core + .12f * overtone;
+                break;
+            case PadVoice::vowel:
+            {
+                const auto open = .38f + .25f * swell + .20f * touch;
+                const auto vowel = [&](float p)
+                {
+                    const auto closed = osc(vowelRound, p);
+                    return closed + open * (osc(vowelOpen, p) - closed);
+                };
+                centre = .29f * fundamental + .36f * vowel(phase);
+                leftWave = vowel(phaseB);
+                rightWave = vowel(phaseC);
+                break;
+            }
+            case PadVoice::ember:
+                blendWaves(saw, .18f + .49f * colour * touch);
+                centre = .46f * core + (.08f + .17f * touch) * overtone;
+                break;
         }
 
         const auto cutoff = toneCoefficient * (.83f + (.08f + .09f * motion) * swell + .12f * touch);
@@ -800,6 +878,7 @@ private:
     const GrandBank& piano;
     const StageBank& stageSounds;
     std::atomic<float>& patchIndex;
+    std::atomic<float>& expansionIndex;
     std::atomic<float>& octave;
     std::atomic<float>& transpose;
     std::atomic<float>& globalOctave;
@@ -808,6 +887,8 @@ private:
     float expressionPhase = 0.f;
     const Patch* patch = nullptr;
     const Recording* sample = nullptr;
+    const Recording* velocitySample = nullptr;
+    float velocityMix = 0.f;
     bool factoryGrand = false, factoryStage = false, paletteRecording = false;
     float filteredL = 0.f, filteredR = 0.f, sampleFilter = 1.f, sampleGain = 1.f;
     float strikeEnv = 1.f, bodyEnv = 1.f, shimmerEnv = 1.f;
@@ -831,7 +912,32 @@ const Tables& tables()
     return shared;
 }
 
-struct Mix { int patch; float level; float pan; };
+struct Mix
+{
+    int patch = -1;
+    float level = 0.f, pan = 0.f;
+    int lowNote = 0, highNote = 127;
+};
+
+struct WorshipPerformance
+{
+    const char* name;
+    const char* description;
+    std::array<Mix, 4> layers;
+    float space, size, chorus, echo, warmth;
+};
+
+constexpr WorshipPerformance worshipPerformances[] {
+#include "WorshipPerformances.inc"
+};
+
+void setFactoryParameter(juce::AudioProcessorValueTreeState& parameters, const juce::String& id, float value)
+{
+    auto* p = parameters.getParameter(id);
+    p->beginChangeGesture();
+    p->setValueNotifyingHost(p->convertTo0to1(value));
+    p->endChangeGesture();
+}
 constexpr int factoryPatchIndex(std::string_view name)
 {
     for (int i = 0; i < patchCount; ++i)
@@ -874,8 +980,11 @@ constexpr int defaultPatches[] { 0, worshipPad, 3, 14, 8, 17, 15, 20 };
 struct Processor::Layer
 {
     Layer(juce::AudioProcessorValueTreeState& params, int n)
-        : on(params.getRawParameterValue(layerID(n, "on"))),
+        : synth(*params.getRawParameterValue(layerID(n, "lowNote")),
+                *params.getRawParameterValue(layerID(n, "highNote"))),
+          on(params.getRawParameterValue(layerID(n, "on"))),
           patch(params.getRawParameterValue(layerID(n, "patch"))),
+          expansionPatch(params.getRawParameterValue(layerID(n, "expansionPatch"))),
           level(params.getRawParameterValue(layerID(n, "level"))),
           pan(params.getRawParameterValue(layerID(n, "pan"))),
           tone(params.getRawParameterValue(layerID(n, "tone"))),
@@ -884,7 +993,7 @@ struct Processor::Layer
         auto& transpose = *params.getRawParameterValue("transpose");
         auto& globalOctave = *params.getRawParameterValue("globalOctave");
         for (int i = 0; i < 24; ++i)
-            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *octave, transpose, globalOctave,
+            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *expansionPatch, *octave, transpose, globalOctave,
                                      synth.modulationValues()));
         synth.addSound(new FactorySound());
     }
@@ -894,6 +1003,7 @@ struct Processor::Layer
     int root = 60;
     std::atomic<float>* on;
     std::atomic<float>* patch;
+    std::atomic<float>* expansionPatch;
     std::atomic<float>* level;
     std::atomic<float>* pan;
     std::atomic<float>* tone;
@@ -903,12 +1013,35 @@ struct Processor::Layer
     bool enabled = false;
 };
 
-const juce::StringArray Processor::performanceNames {
-    "Grand + Warm Pad", "Velvet Keys", "Sanctuary", "Atmosphere", "Grand Ensemble", "Sunday Soul", "Crystal Grand", "Cathedral Air",
-    "FM Motion Stack", "Electric Grand & Strings", "Plucked Keys",
-    "Granular Horizon", "Midnight Cinema", "Neon Motion", "Glass in the Dark",
-    "Quiet Prayer", "Sanctuary Piano", "Cello Prayer", "Strings in Worship"
-};
+const juce::StringArray Processor::performanceNames = []
+{
+    juce::StringArray names {
+        "Grand + Warm Pad", "Velvet Keys", "Sanctuary", "Atmosphere", "Grand Ensemble", "Sunday Soul", "Crystal Grand", "Cathedral Air",
+        "FM Motion Stack", "Electric Grand & Strings", "Plucked Keys",
+        "Granular Horizon", "Midnight Cinema", "Neon Motion", "Glass in the Dark",
+        "Quiet Prayer", "Sanctuary Piano", "Cello Prayer", "Strings in Worship"
+    };
+    jassert(names.size() == static_cast<int>(std::size(performances)));
+    for (const auto& performance : worshipPerformances)
+        names.add(performance.name);
+    return names;
+}();
+
+juce::String Processor::getPerformanceDescription(int index)
+{
+    const auto worshipIndex = index - static_cast<int>(std::size(performances));
+    if (juce::isPositiveAndBelow(worshipIndex, static_cast<int>(std::size(worshipPerformances))))
+        return worshipPerformances[worshipIndex].description;
+
+    if (!juce::isPositiveAndBelow(index, static_cast<int>(std::size(performances))))
+        return {};
+
+    juce::StringArray names;
+    for (const auto& mix : performances[index])
+        if (mix.patch >= 0)
+            names.add(patches[mix.patch].name);
+    return names.joinIntoString(" + ");
+}
 
 juce::String layerID(int layer, const char* field)
 {
@@ -919,9 +1052,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Processor::makeLayout()
 {
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout layout;
-    StringArray names;
-    for (const auto& patch : patches)
-        names.add(patch.name);
+    StringArray names, expansion { "Use original sound" };
+    for (int i = 0; i < patchCount; ++i)
+        (i < legacyPatchCount ? names : expansion).add(patches[i].name);
 
     for (int i = 0; i < layerCount; ++i)
     {
@@ -942,6 +1075,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout Processor::makeLayout()
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "warmth", 3 }, "Output Warmth", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
     layout.add(std::make_unique<AudioParameterInt>(ParameterID { "globalOctave", 4 }, "Global Octave",
                                                    -maxGlobalOctave, maxGlobalOctave, 0));
+    for (int i = 0; i < layerCount; ++i)
+    {
+        const auto label = "Layer " + String(i + 1) + " ";
+        layout.add(std::make_unique<AudioParameterChoice>(ParameterID { layerID(i, "expansionPatch"), 5 },
+                                                          label + "Worship Sound", expansion, 0));
+        layout.add(std::make_unique<AudioParameterInt>(ParameterID { layerID(i, "lowNote"), 5 }, label + "Lowest Note", 0, 127, 0));
+        layout.add(std::make_unique<AudioParameterInt>(ParameterID { layerID(i, "highNote"), 5 }, label + "Highest Note", 0, 127, 127));
+    }
     return layout;
 }
 
@@ -1279,15 +1420,23 @@ void Processor::setStateInformation(const void* data, int bytes)
     if (xml == nullptr || !xml->hasTagName(parameters.state.getType().toString()))
         return;
     auto state = juce::ValueTree::fromXml(*xml);
-    for (const auto* id : { "transpose", "globalOctave" })
+    const auto addMissingParameter = [&](const juce::String& id, int value)
     {
         if (state.getChildWithProperty("id", id).isValid())
-            continue;
+            return;
 
         juce::ValueTree parameter("PARAM");
         parameter.setProperty("id", id, nullptr);
-        parameter.setProperty("value", 0, nullptr);
+        parameter.setProperty("value", value, nullptr);
         state.addChild(parameter, -1, nullptr);
+    };
+    addMissingParameter("transpose", 0);
+    addMissingParameter("globalOctave", 0);
+    for (int i = 0; i < layerCount; ++i)
+    {
+        addMissingParameter(layerID(i, "expansionPatch"), 0);
+        addMissingParameter(layerID(i, "lowNote"), 0);
+        addMissingParameter(layerID(i, "highNote"), 127);
     }
     parameters.replaceState(state);
     for (int i = 0; i < layerCount; ++i)
@@ -1312,52 +1461,65 @@ void Processor::setPanelPitch(int value) noexcept
     panelPitch.store(value);
 }
 
+int Processor::getFactoryPatch(int layer) const noexcept
+{
+    if (!juce::isPositiveAndBelow(layer, layerCount))
+        return 0;
+
+    const auto& part = *layers[layer];
+    return combinedPatch(*part.patch, *part.expansionPatch);
+}
+
+void Processor::setLayerPatch(int layer, int index)
+{
+    if (index < legacyPatchCount)
+        setFactoryParameter(parameters, layerID(layer, "patch"), static_cast<float>(index));
+    const auto expansion = index < legacyPatchCount ? 0 : index - legacyPatchCount + 1;
+    setFactoryParameter(parameters, layerID(layer, "expansionPatch"), static_cast<float>(expansion));
+}
+
 void Processor::selectFactoryPatch(int layer, int index)
 {
     if (!juce::isPositiveAndBelow(layer, layerCount) || !juce::isPositiveAndBelow(index, patchCount))
         return;
 
     clearSample(layer);
-    auto apply = [](juce::RangedAudioParameter& parameter, float value)
-    {
-        parameter.beginChangeGesture();
-        parameter.setValueNotifyingHost(parameter.convertTo0to1(value));
-        parameter.endChangeGesture();
-    };
-    apply(*parameters.getParameter(layerID(layer, "patch")), static_cast<float>(index));
-    apply(*parameters.getParameter(layerID(layer, "on")), 1.f);
+    setLayerPatch(layer, index);
+    setFactoryParameter(parameters, layerID(layer, "on"), 1.f);
 }
 
 void Processor::applyPerformance(int index)
 {
-    if (!juce::isPositiveAndBelow(index, static_cast<int>(std::size(performances))))
+    if (!juce::isPositiveAndBelow(index, performanceNames.size()))
         return;
-    const auto set = [this](const juce::String& id, float value)
-    {
-        auto* p = parameters.getParameter(id);
-        p->beginChangeGesture();
-        p->setValueNotifyingHost(p->convertTo0to1(value));
-        p->endChangeGesture();
-    };
+
+    const int legacyCount = static_cast<int>(std::size(performances));
+    const auto* worship = index >= legacyCount ? &worshipPerformances[index - legacyCount] : nullptr;
+    const auto* mixLayers = worship != nullptr ? worship->layers.data() : performances[index];
+    const auto set = [this](const juce::String& id, float value) { setFactoryParameter(parameters, id, value); };
     for (int i = 0; i < layerCount; ++i)
     {
-        const auto mix = i < 4 ? performances[index][i] : Mix { -1, 0, 0 };
+        const auto mix = i < 4 ? mixLayers[i] : Mix {};
         clearSample(i);
         set(layerID(i, "on"), mix.patch >= 0 ? 1.f : 0.f);
-        set(layerID(i, "patch"), static_cast<float>(mix.patch >= 0 ? mix.patch : defaultPatches[i]));
+        setLayerPatch(i, mix.patch >= 0 ? mix.patch : defaultPatches[i]);
         set(layerID(i, "level"), mix.patch >= 0 ? mix.level : .36f);
         set(layerID(i, "pan"), mix.pan);
         set(layerID(i, "tone"), 1.f);
         set(layerID(i, "octave"), 0.f);
+        set(layerID(i, "lowNote"), static_cast<float>(mix.lowNote));
+        set(layerID(i, "highNote"), static_cast<float>(mix.highNote));
     }
+
     const bool wideSpace = index == 3 || index == 7 || index >= 11;
-    set("space", wideSpace ? .42f : .24f);
-    set("size", wideSpace ? .86f : .68f);
-    const bool worship = index >= 15;
-    set("chorus", worship ? .14f : 0.f);
-    set("echo", worship ? .10f : 0.f);
-    set("warmth", worship ? .24f : 0.f);
+    const bool legacyWorship = index >= 15;
+    set("space", worship != nullptr ? worship->space : wideSpace ? .42f : .24f);
+    set("size", worship != nullptr ? worship->size : wideSpace ? .86f : .68f);
+    set("chorus", worship != nullptr ? worship->chorus : legacyWorship ? .14f : 0.f);
+    set("echo", worship != nullptr ? worship->echo : legacyWorship ? .10f : 0.f);
+    set("warmth", worship != nullptr ? worship->warmth : legacyWorship ? .24f : 0.f);
 }
+
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
