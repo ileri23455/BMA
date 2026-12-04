@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
-project(BMA VERSION 0.4.0 LANGUAGES C CXX)
+project(BMA VERSION 0.4.1 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -21,6 +21,7 @@ juce_add_plugin(BMA
     PLUGIN_MANUFACTURER_CODE BmAu
     PLUGIN_CODE BmA1
     PRODUCT_NAME "BMA"
+    ICON_BIG Assets/BMA-AppIcon.png
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     FORMATS ${formats})

@@ -5,6 +5,7 @@ namespace bma
 {
 constexpr int layerCount = 8;
 constexpr int maxTranspose = 24;
+constexpr int maxGlobalOctave = 2;
 enum class Tone { piano, tine, reed, pad, strings, synth, organ, bass, bell, texture, wind, brass, pluck, count };
 enum class SampleBank {
     none, wurli, pianet, electricGrand, ensemble, ocarina, pocketOcarina, recorder, flute, piccolo,

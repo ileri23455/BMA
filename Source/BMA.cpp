@@ -296,9 +296,10 @@ struct Voice final : juce::SynthesiserVoice
 {
     Voice(const Tables& waveTables, const GrandBank& grand, const StageBank& stage,
           std::atomic<float>& selection,
-          std::atomic<float>& shift, std::atomic<float>& globalShift, const std::array<int, 16>& channels)
+          std::atomic<float>& shift, std::atomic<float>& globalShift, std::atomic<float>& globalOctaveShift,
+          const std::array<int, 16>& channels)
         : tables(waveTables), piano(grand), stageSounds(stage), patchIndex(selection), octave(shift),
-          transpose(globalShift), channelModulation(channels) {}
+          transpose(globalShift), globalOctave(globalOctaveShift), channelModulation(channels) {}
     bool canPlaySound(juce::SynthesiserSound* sound) override
     {
         return dynamic_cast<FactorySound*>(sound) != nullptr || dynamic_cast<SampleSound*>(sound) != nullptr;
@@ -306,7 +307,8 @@ struct Voice final : juce::SynthesiserVoice
 
     void startNote(int note, float velocity, juce::SynthesiserSound* sound, int wheel) override
     {
-        note += 12 * juce::roundToInt(octave.load()) + juce::roundToInt(transpose.load());
+        const auto octaves = juce::roundToInt(octave.load()) + juce::roundToInt(globalOctave.load());
+        note += 12 * octaves + juce::roundToInt(transpose.load());
         if (!juce::isPositiveAndBelow(note, 128))
         {
             finish();
@@ -800,6 +802,7 @@ private:
     std::atomic<float>& patchIndex;
     std::atomic<float>& octave;
     std::atomic<float>& transpose;
+    std::atomic<float>& globalOctave;
     const std::array<int, 16>& channelModulation;
     juce::SmoothedValue<float> modulation;
     float expressionPhase = 0.f;
@@ -879,8 +882,10 @@ struct Processor::Layer
           octave(params.getRawParameterValue(layerID(n, "octave")))
     {
         auto& transpose = *params.getRawParameterValue("transpose");
+        auto& globalOctave = *params.getRawParameterValue("globalOctave");
         for (int i = 0; i < 24; ++i)
-            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *octave, transpose, synth.modulationValues()));
+            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *octave, transpose, globalOctave,
+                                     synth.modulationValues()));
         synth.addSound(new FactorySound());
     }
     Engine synth;
@@ -935,6 +940,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout Processor::makeLayout()
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "chorus", 3 }, "Chorus Mix", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "echo", 3 }, "Delay Mix", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "warmth", 3 }, "Output Warmth", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
+    layout.add(std::make_unique<AudioParameterInt>(ParameterID { "globalOctave", 4 }, "Global Octave",
+                                                   -maxGlobalOctave, maxGlobalOctave, 0));
     return layout;
 }
 
@@ -1272,12 +1279,15 @@ void Processor::setStateInformation(const void* data, int bytes)
     if (xml == nullptr || !xml->hasTagName(parameters.state.getType().toString()))
         return;
     auto state = juce::ValueTree::fromXml(*xml);
-    if (!state.getChildWithProperty("id", "transpose").isValid())
+    for (const auto* id : { "transpose", "globalOctave" })
     {
-        juce::ValueTree transposeParameter("PARAM");
-        transposeParameter.setProperty("id", "transpose", nullptr);
-        transposeParameter.setProperty("value", 0, nullptr);
-        state.addChild(transposeParameter, -1, nullptr);
+        if (state.getChildWithProperty("id", id).isValid())
+            continue;
+
+        juce::ValueTree parameter("PARAM");
+        parameter.setProperty("id", id, nullptr);
+        parameter.setProperty("value", 0, nullptr);
+        state.addChild(parameter, -1, nullptr);
     }
     parameters.replaceState(state);
     for (int i = 0; i < layerCount; ++i)

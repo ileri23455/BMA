@@ -105,14 +105,17 @@ int main(int argc, char** argv)
     if (!saveWave(loud, file) || !synth.loadSample(1, file, 60))
         return 4;
     set(synth, "transpose", -3.f);
+    set(synth, "globalOctave", 1.f);
     juce::MemoryBlock state;
     synth.getStateInformation(state);
     set(synth, "transpose", 0.f);
+    set(synth, "globalOctave", 0.f);
     bma::Processor restored;
     restored.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
     if (*restored.parameters.getRawParameterValue(bma::layerID(3, "on")) != 1.f
         || *restored.parameters.getRawParameterValue(bma::layerID(2, "patch")) != 13.f
         || *restored.parameters.getRawParameterValue("transpose") != -3.f
+        || *restored.parameters.getRawParameterValue("globalOctave") != 1.f
         || restored.sampleName(1) != file.getFileNameWithoutExtension())
         return 5;
     restored.clearSample(1);
@@ -165,6 +168,26 @@ int main(int argc, char** argv)
         }
     }
 
+    // A global octave adds to existing per-layer offsets across the whole stack.
+    set(synth, bma::layerID(1, "on"), 1.f);
+    set(synth, bma::layerID(1, "octave"), -1.f);
+    for (const int shift : { -bma::maxGlobalOctave, bma::maxGlobalOctave })
+    {
+        set(synth, "globalOctave", static_cast<float>(shift));
+        auto transposed = play(synth, .76f, rate * 2);
+        set(synth, "globalOctave", 0.f);
+        const auto direct = play(synth, .76f, rate * 2, shift * 12);
+        for (int channel = 0; channel < transposed.getNumChannels(); ++channel)
+            transposed.addFrom(channel, 0, direct, channel, 0, direct.getNumSamples(), -1.f);
+        const auto error = transposed.getMagnitude(rate / 10, direct.getNumSamples() - rate / 10);
+        if (direct.getMagnitude(0, rate) < .02f || error > .0001f)
+        {
+            std::cerr << "Global octave " << shift << ": residual " << error << '\n';
+            return 20;
+        }
+    }
+    set(synth, bma::layerID(1, "on"), 0.f);
+    set(synth, bma::layerID(1, "octave"), 0.f);
     set(synth, bma::layerID(0, "patch"), 5.f);
     const auto reedPiano = play(synth, .8f, rate);
     if (reedPiano.getMagnitude(0, rate) < .015f)
@@ -321,6 +344,6 @@ int main(int argc, char** argv)
         }
     }
 
-    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose, sample sustain and MIDI expression passed.\n";
+    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose, global octave, sample sustain and MIDI expression passed.\n";
     return 0;
 }

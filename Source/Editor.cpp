@@ -53,15 +53,7 @@ void drawWordmark(Graphics& g, Rectangle<float> bounds)
     g.setGradientFill(ColourGradient(Colour(0xfff0fcff), 0.f, bounds.getY() + 8,
                                     Colour(0xff92d0ce), 0.f, bounds.getBottom() - 3, false));
     g.fillPath(outline);
-    const auto right = glyphs.getBoundingBox(0, -1, false).getRight();
-    Path mark;
-    mark.startNewSubPath(right + 7.f, bounds.getY() + bounds.getHeight() * .76f);
-    mark.lineTo(right + 16.f, bounds.getY() + bounds.getHeight() * .30f);
-    mark.lineTo(right + 20.f, bounds.getY() + bounds.getHeight() * .30f);
-    mark.lineTo(right + 11.f, bounds.getY() + bounds.getHeight() * .76f);
-    mark.closeSubPath();
-    g.setColour(mint);
-    g.fillPath(mark);
+
 }
 
 void text(Graphics& g, const String& value, Rectangle<int> area, float size,
@@ -591,30 +583,10 @@ public:
         files.onClick = [this] { showFileMenu(); };
         addAndMakeVisible(files);
 
-        transposeDown.setTitle("Transpose down one semitone");
-        transposeUp.setTitle("Transpose up one semitone");
-        transposeValue.setTitle("Reset transpose to zero");
-        transposeValue.setTooltip("Transpose in semitones. Click to reset.");
-        transposeControl = std::make_unique<ParameterAttachment>(*owner.parameters.getParameter("transpose"),
-            [this](float value)
-            {
-                const auto semitones = roundToInt(value);
-                transposeValue.setButtonText(semitones > 0 ? "+" + String(semitones) : String(semitones));
-                transposeDown.setEnabled(semitones > -maxTranspose);
-                transposeUp.setEnabled(semitones < maxTranspose);
-            });
-        const auto stepTranspose = [this](int step)
-        {
-            const auto current = roundToInt(owner.parameters.getRawParameterValue("transpose")->load());
-            transposeControl->setValueAsCompleteGesture(static_cast<float>(jlimit(-maxTranspose, maxTranspose, current + step)));
-        };
-        transposeDown.onClick = [stepTranspose] { stepTranspose(-1); };
-        transposeUp.onClick = [stepTranspose] { stepTranspose(1); };
-        transposeValue.onClick = [this] { transposeControl->setValueAsCompleteGesture(0.f); };
-        addAndMakeVisible(transposeDown);
-        addAndMakeVisible(transposeValue);
-        addAndMakeVisible(transposeUp);
-        transposeControl->sendInitialUpdate();
+        transposeControl = connectShiftControl("transpose", "Transpose", "semitone", maxTranspose,
+                                               transposeDown, transposeValue, transposeUp);
+        octaveControl = connectShiftControl("globalOctave", "Global octave", "octave", maxGlobalOctave,
+                                            octaveDown, octaveValue, octaveUp);
 
         sounds.setTooltip("Search all " + String(patchCount) + " factory sounds");
         sounds.onClick = [this] { showSoundBrowser(); };
@@ -730,12 +702,14 @@ public:
         const int right = getWidth() - 28;
         files.setBounds(right - 58, 24, 58, 34);
         audioSettings.setBounds(right - 175, 24, 108, 34);
-        padSounds.setBounds(508, 24, 105, 34);
-        stringSounds.setBounds(621, 24, 74, 34);
+        padSounds.setBounds(608, 24, 105, 34);
+        stringSounds.setBounds(721, 24, 74, 34);
         transposePanel = { 176, 14, 101, 54 };
-        modPanel = { 285, 14, 91, 54 };
-        pitchPanel = { 384, 14, 101, 54 };
+        octavePanel = { 285, 14, 91, 54 };
+        modPanel = { 384, 14, 91, 54 };
+        pitchPanel = { 483, 14, 101, 54 };
         layoutControlPanel(transposePanel, transposeDown, transposeValue, transposeUp);
+        layoutControlPanel(octavePanel, octaveDown, octaveValue, octaveUp);
         layoutControlPanel(modPanel, modDown, modValue, modUp);
         layoutControlPanel(pitchPanel, pitchDown, pitchValue, pitchUp);
 
@@ -796,6 +770,7 @@ public:
         g.drawRoundedRectangle(top, 7.f, 1.f);
         drawWordmark(g, { 28.f, 13.f, 135.f, 60.f });
         drawControlPanel(g, transposePanel, "TRANSPOSE");
+        drawControlPanel(g, octavePanel, "OCTAVE");
         drawControlPanel(g, modPanel, "MODULATION");
         drawControlPanel(g, pitchPanel, "PITCH BEND");
 
@@ -853,6 +828,35 @@ public:
     }
 
 private:
+    std::unique_ptr<ParameterAttachment> connectShiftControl(const char* id, const String& title, const String& unit,
+                                                            int limit, TextButton& down, TextButton& value, TextButton& up)
+    {
+        down.setTitle(title + " down one " + unit);
+        up.setTitle(title + " up one " + unit);
+        value.setTitle("Reset " + title.toLowerCase() + " to zero");
+        value.setTooltip(title + " in " + unit + "s. Click to reset.");
+        auto attachment = std::make_unique<ParameterAttachment>(*owner.parameters.getParameter(id),
+            [&down, &value, &up, limit](float newValue)
+            {
+                const auto shift = roundToInt(newValue);
+                value.setButtonText(shift > 0 ? "+" + String(shift) : String(shift));
+                down.setEnabled(shift > -limit);
+                up.setEnabled(shift < limit);
+            });
+        const auto step = [control = attachment.get(), current = owner.parameters.getRawParameterValue(id), limit](int delta)
+        {
+            control->setValueAsCompleteGesture(static_cast<float>(jlimit(-limit, limit, roundToInt(current->load()) + delta)));
+        };
+        down.onClick = [step] { step(-1); };
+        up.onClick = [step] { step(1); };
+        value.onClick = [control = attachment.get()] { control->setValueAsCompleteGesture(0.f); };
+        addAndMakeVisible(down);
+        addAndMakeVisible(value);
+        addAndMakeVisible(up);
+        attachment->sendInitialUpdate();
+        return attachment;
+    }
+
     void showSoundBrowser(int layer = 0, Tone family = Tone::count)
     {
         if (browserDialog != nullptr)
@@ -1028,14 +1032,15 @@ private:
     Label pitchValue;
     int heldPitch = -1;
     TextButton transposeDown { "-" }, transposeValue { "0" }, transposeUp { "+" };
-    std::unique_ptr<ParameterAttachment> transposeControl;
+    TextButton octaveDown { "-" }, octaveValue { "0" }, octaveUp { "+" };
+    std::unique_ptr<ParameterAttachment> transposeControl, octaveControl;
     std::unique_ptr<FileChooser> chooser;
     Slider output, reverb, roomSize, chorus, echo, warmth;
     std::unique_ptr<State::SliderAttachment> outputControl, reverbControl, roomControl, chorusControl, echoControl, warmthControl;
     std::array<std::unique_ptr<LayerCard>, layerCount> cards;
     MidiKeyboardComponent keys;
     Rectangle<int> effectsArea, masterArea, displayArea, scopeArea, meterArea, midiIndicator;
-    Rectangle<int> transposePanel, modPanel, pitchPanel;
+    Rectangle<int> transposePanel, octavePanel, modPanel, pitchPanel;
     std::array<float, 2> displayedPeaks {};
     unsigned lastMidi = 0;
     int midiGlow = 0;

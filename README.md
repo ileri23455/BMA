@@ -9,6 +9,7 @@ Open **Sound Library** to search by name or description and filter by family. Ch
 **MOD − / +** changes modulation in steps, and the number resets it to zero. A MIDI modulation wheel (CC1) gives continuous control. Hold **PITCH BEND − / +** to bend two semitones, then release to return to center. External MIDI pitch bend updates the display and bends active and new notes on the incoming MIDI channel.
 
 
+- Use **Octave −/+** to shift all layers up or down by up to two octaves. Click its value to reset. Each layer’s **Oct** setting adds to the global shift.
 - Use **Transpose −/+** to shift all layers in semitone steps, up to 24 semitones in either direction. Click its value to reset. New notes use the new pitch and held notes release normally.
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
 - Click a layer’s sound name to browse with that layer already selected. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
