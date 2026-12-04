@@ -9,9 +9,9 @@ parser.add_argument('output', type=Path, help='Directory for the installation ZI
 options = parser.parse_args()
 originals, release = options.input, options.output
 release.mkdir(parents=True, exist_ok=True)
-common = {'README.md', 'BodoniModa-OFL.txt', 'Salamander-LICENSE.txt'}
+common = {'README.md', 'BodoniModa-OFL.txt', 'Salamander-LICENSE.txt', 'Greg-Sullivan-LICENSE.txt', 'VSCO-CE-LICENSE.txt'}
 start_here = {
-    'Windows-x64': """BMA 0.1.0 for Windows x64
+    'Windows-x64': """BMA for Windows x64
 
 Extract the entire ZIP before opening or copying any files.
 
@@ -25,7 +25,7 @@ Copy the entire VST3/BMA.vst3 folder to:
 Allow the copy if Windows requests administrator permission. Rescan
 plugins in your DAW and add BMA to a software instrument track.
 """,
-    'macOS-universal': """BMA 0.1.0 for Mac (Apple Silicon and Intel)
+    'macOS-universal': """BMA for Mac (Apple Silicon and Intel)
 
 Extract the entire ZIP before opening or copying any files.
 

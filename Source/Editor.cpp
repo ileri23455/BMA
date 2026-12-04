@@ -18,14 +18,14 @@ const Colour mint { 0xff9af0ce };
 const char* familyName(Tone tone)
 {
     constexpr const char* names[] { "Grand pianos", "Electric pianos", "Reed piano", "Analog pads",
-                                    "Strings", "Synths", "Organ", "Bass", "Bells & mallets" };
+                                    "Strings", "Synths", "Organ", "Bass", "Bells & mallets", "Textures" };
     return names[static_cast<int>(tone)];
 }
 
 Colour familyColour(Tone tone)
 {
     constexpr unsigned colours[] { 0xffa4efcf, 0xffffc496, 0xffe6c6a9, 0xffaeb7ff, 0xffd0b6f0,
-                                     0xff83dbdf, 0xffd0e6a3, 0xffbdcfee, 0xffffdb8f };
+                                     0xff83dbdf, 0xffd0e6a3, 0xffbdcfee, 0xffffdb8f, 0xffc7a9ff };
     return Colour(colours[static_cast<int>(tone)]);
 }
 
@@ -143,7 +143,7 @@ public:
         addAndMakeVisible(enabled);
 
         sound.setTitle("Layer " + String(layer + 1) + " sound");
-        for (int group = 0; group <= static_cast<int>(Tone::bell); ++group)
+        for (int group = 0; group <= static_cast<int>(Tone::texture); ++group)
         {
             const auto family = static_cast<Tone>(group);
             sound.addSectionHeading(familyName(family));
@@ -346,6 +346,31 @@ public:
         files.onClick = [this] { showFileMenu(); };
         addAndMakeVisible(files);
 
+        transposeDown.setTitle("Transpose down one semitone");
+        transposeUp.setTitle("Transpose up one semitone");
+        transposeValue.setTitle("Reset transpose to zero");
+        transposeValue.setTooltip("Transpose in semitones. Click to reset.");
+        transposeControl = std::make_unique<ParameterAttachment>(*owner.parameters.getParameter("transpose"),
+            [this](float value)
+            {
+                const auto semitones = roundToInt(value);
+                transposeValue.setButtonText(semitones > 0 ? "+" + String(semitones) : String(semitones));
+                transposeDown.setEnabled(semitones > -maxTranspose);
+                transposeUp.setEnabled(semitones < maxTranspose);
+            });
+        const auto stepTranspose = [this](int step)
+        {
+            const auto current = roundToInt(owner.parameters.getRawParameterValue("transpose")->load());
+            transposeControl->setValueAsCompleteGesture(static_cast<float>(jlimit(-maxTranspose, maxTranspose, current + step)));
+        };
+        transposeDown.onClick = [stepTranspose] { stepTranspose(-1); };
+        transposeUp.onClick = [stepTranspose] { stepTranspose(1); };
+        transposeValue.onClick = [this] { transposeControl->setValueAsCompleteGesture(0.f); };
+        addAndMakeVisible(transposeDown);
+        addAndMakeVisible(transposeValue);
+        addAndMakeVisible(transposeUp);
+        transposeControl->sendInitialUpdate();
+
         setupSlider(output, "Output");
         setupSlider(reverb, "Reverb mix");
         setupSlider(roomSize, "Reverb size");
@@ -399,6 +424,10 @@ public:
         const auto presetRight = right - (audioSettings.isVisible() ? 214 : 86);
         performance.setBounds(presetRight - 209, 26, 209, 36);
         audioSettings.setBounds(right - 204, 26, 118, 36);
+        transposePanel = { 254, 15, 142, 52 };
+        transposeDown.setBounds(transposePanel.getX() + 6, 35, 38, 26);
+        transposeValue.setBounds(transposePanel.getX() + 48, 35, 46, 26);
+        transposeUp.setBounds(transposePanel.getX() + 98, 35, 38, 26);
         const int top = 110;
         const int bottom = getHeight() - 121;
         const int bankHeight = bottom - top;
@@ -430,6 +459,9 @@ public:
         g.setGradientFill(backdrop);
         g.fillRect(getLocalBounds());
         drawWordmark(g, { 24.f, 19.f, 209.f, 44.f });
+        g.setColour(panel);
+        g.fillRoundedRectangle(transposePanel.toFloat(), 7.f);
+        text(g, "TRANSPOSE", transposePanel.withHeight(20), 11.f, muted, true, Justification::centred);
         g.setColour(edge);
         g.drawHorizontalLine(79, 24.f, getWidth() - 24.f);
         text(g, "LAYER MIXER", { 158, 83, 128, 22 }, 13.f, ink, true);
@@ -579,12 +611,14 @@ private:
     ComboBox performance;
     TextButton files { "File" };
     TextButton audioSettings { "Audio / MIDI" };
+    TextButton transposeDown { "-" }, transposeValue { "0" }, transposeUp { "+" };
+    std::unique_ptr<ParameterAttachment> transposeControl;
     std::unique_ptr<FileChooser> chooser;
     Slider output, reverb, roomSize;
     std::unique_ptr<State::SliderAttachment> outputControl, reverbControl, roomControl;
     std::array<std::unique_ptr<LayerCard>, layerCount> cards;
     MidiKeyboardComponent keys;
-    Rectangle<int> effectsArea, masterArea, scopeArea, meterArea;
+    Rectangle<int> effectsArea, masterArea, scopeArea, meterArea, transposePanel;
     std::array<float, 2> displayedPeaks {};
     unsigned lastMidi = 0;
     int midiGlow = 0;

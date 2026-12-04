@@ -17,10 +17,23 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.flags }}
       - run: cmake --build build --config Release --parallel 3
       - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Render sound demos
+        if: runner.os == 'Windows'
+        run: |
+          ./build/Release/BMA_Smoke.exe BMA-stage-demo.wav
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./build/Release/BMA_Smoke.exe BMA-textures-demo.wav --textures
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: BMA-Sound-Demos
+          path: |
+            BMA-stage-demo.wav
+            BMA-textures-demo.wav
       - name: Package native app and plugins
         shell: bash
         run: |
-          cp README.md Sounds/Salamander-LICENSE.txt Licenses/BodoniModa-OFL.txt build/BMA_artefacts/Release/
+          cp README.md Sounds/*-LICENSE.txt Licenses/BodoniModa-OFL.txt build/BMA_artefacts/Release/
           cd build/BMA_artefacts/Release
           cmake -E tar cf "../../../BMA-${{ matrix.name }}.zip" --format=zip -- *
       - uses: actions/upload-artifact@v4

@@ -26,6 +26,18 @@ jobs:
           path: builds
       - name: Package the installation folders
         run: python3 scripts/package-release.py builds dist
+      - name: Prepare downloadable demos
+        run: |
+          for category in stage textures; do
+            input="builds/BMA-$category-demo.wav"
+            if test -f "$input"; then
+              if command -v ffmpeg >/dev/null; then
+                ffmpeg -loglevel error -nostdin -i "$input" -c:a libmp3lame -q:a 2 "dist/BMA-$category-demo.mp3"
+              else
+                cp "$input" dist/
+              fi
+            fi
+          done
       - name: Attach packages to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,3 +47,8 @@ jobs:
           gh release upload "$RELEASE_TAG" \
             'dist/BMA-Windows-x64.zip#Windows x64 - app and VST3' \
             'dist/BMA-macOS-universal.zip#Mac - app, VST3 and AU'
+          shopt -s nullglob
+          demos=(dist/BMA-*-demo.mp3 dist/BMA-*-demo.wav)
+          if (("${#demos[@]}")); then
+            gh release upload "$RELEASE_TAG" "${demos[@]}"
+          fi

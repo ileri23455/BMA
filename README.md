@@ -1,14 +1,15 @@
 # BMA
 
-BMA combines up to eight sounds on one keyboard. The library includes 29 factory sounds and eight performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+BMA combines up to eight sounds on one keyboard. The library includes 45 factory sounds and 15 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
 
 ## Play
 
+- Use **Transpose −/+** to shift all layers in semitone steps, up to 24 semitones in either direction. Click its value to reset. New notes use the new pitch and held notes release normally.
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
 - Open a layer’s sound menu to browse by family. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
 - Pick a factory performance to replace the current layer setup. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
 - The **Reverb** module on the left controls stereo reverb mix and size. The **Master** module on the right controls output and shows the waveform and left/right meters.
-- Try **Crystal Grand** for a grand, crystal bell, and slow pad, or **Cathedral Air** for darker bells and a wider space.
+- Try **FM Motion Stack** for velocity-sensitive tines and a wide pad, **Electric Grand & Strings** for recorded keys and bowed strings, or **Midnight Cinema** for reverse grains and a moving choir texture.
 
 ### Without a DAW
 
@@ -52,4 +53,8 @@ The smoke test checks velocity, layer mixing, reverb, sample import, state recal
 
 The three grand piano patches use an excerpt of **Salamander Grand Piano V3** by Alexander Holm, licensed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). BMA selects 16 recorded pitches and four velocity layers per pitch. The recordings were shortened, faded, resampled, and encoded to Ogg Vorbis. The license text is included in `Sounds/Salamander-LICENSE.txt`. [Source instrument](https://sfzinstruments.github.io/pianos/salamander/)
 
-BMA’s electric pianos, bells, strings, pads, organ, bass, and synths use original synthesis patches. The project uses [JUCE 8](https://juce.com/), which has separate licensing terms for redistribution.
+**Reed Electric**, **Plucked Electric**, and **Electric Grand** use the Wurlitzer EP200, Hohner Pianet T, and Yamaha CP80 recordings by Greg Sullivan, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The SFZ mapping by kinwie informed the key and velocity zones. BMA selected or trimmed the takes, applied the mapping’s tuning and gain, and resampled and encoded the recordings to Ogg Vorbis. [Greg Sullivan E-Pianos](https://github.com/sfzinstruments/GregSullivan.E-Pianos)
+
+The violin ensemble and granular sources use sustained recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+
+The FM tines, bells, synthetic pads, and cinematic textures use BMA’s own synthesis and sound design. The project uses [JUCE 8](https://juce.com/), which has separate licensing terms for redistribution.
