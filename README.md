@@ -1,8 +1,13 @@
 # BMA
 
-BMA combines up to eight sounds on one keyboard. The library includes 45 factory sounds and 15 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+BMA combines up to eight sounds on one keyboard. The library includes 100 factory sounds and 15 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
 
 ## Play
+
+Open **Sounds** to search the library by name, family, or description. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for all 100 presets.
+
+**MOD − / +** changes modulation in steps, and the number resets it to zero. A MIDI modulation wheel (CC1) gives continuous control. Hold **PITCH BEND − / +** to bend two semitones, then release to return to center. External MIDI pitch bend updates the display and bends active and new notes on the incoming MIDI channel.
+
 
 - Use **Transpose −/+** to shift all layers in semitone steps, up to 24 semitones in either direction. Click its value to reset. New notes use the new pitch and held notes release normally.
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
@@ -55,6 +60,8 @@ The three grand piano patches use an excerpt of **Salamander Grand Piano V3** by
 
 **Reed Electric**, **Plucked Electric**, and **Electric Grand** use the Wurlitzer EP200, Hohner Pianet T, and Yamaha CP80 recordings by Greg Sullivan, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The SFZ mapping by kinwie informed the key and velocity zones. BMA selected or trimmed the takes, applied the mapping’s tuning and gain, and resampled and encoded the recordings to Ogg Vorbis. [Greg Sullivan E-Pianos](https://github.com/sfzinstruments/GregSullivan.E-Pianos)
 
-The violin ensemble and granular sources use sustained recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+The flute, piccolo, clarinet, oboe, bassoon, trumpet, French horn, trombone, harp, marimba, cello and violin ensembles and the granular sources use recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+
+The ocarinas, alto recorder, vibraphone and mbira use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
 
 The FM tines, bells, synthetic pads, and cinematic textures use BMA’s own synthesis and sound design. The project uses [JUCE 8](https://juce.com/), which has separate licensing terms for redistribution.

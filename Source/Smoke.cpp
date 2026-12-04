@@ -12,7 +12,7 @@ void set(bma::Processor& synth, const juce::String& id, float value)
     parameter->setValueNotifyingHost(parameter->convertTo0to1(value));
 }
 
-juce::AudioBuffer<float> play(bma::Processor& synth, float velocity, int frames, int shift = 0, bool held = false)
+juce::AudioBuffer<float> play(bma::Processor& synth, float velocity, int frames, int shift = 0, bool held = false, int cc = -1, int bend = -1)
 {
     synth.setRateAndBufferSizeDetails(rate, block);
     synth.prepareToPlay(rate, block);
@@ -23,8 +23,14 @@ juce::AudioBuffer<float> play(bma::Processor& synth, float velocity, int frames,
     {
         juce::MidiBuffer midi;
         if (position == 0)
+        {
+            if (cc >= 0)
+                midi.addEvent(juce::MidiMessage::controllerEvent(1, 1, cc), 0);
+            if (bend >= 0)
+                midi.addEvent(juce::MidiMessage::pitchWheel(1, bend), 0);
             for (const int note : { 48, 55, 60, 64, 67 })
                 midi.addEvent(juce::MidiMessage::noteOn(1, note + shift, velocity), 0);
+        }
         if (release >= position && release < position + block)
             for (const int note : { 48, 55, 60, 64, 67 })
                 midi.addEvent(juce::MidiMessage::noteOff(1, note + shift), release - position);
@@ -169,21 +175,59 @@ int main(int argc, char** argv)
         }
     }
 
+    set(synth, bma::layerID(0, "patch"), 49.f);
+    auto flat = play(synth, .82f, rate, 0, true, 0, 8192);
+    auto moving = play(synth, .82f, rate, 0, true, 96, 12300);
+    if (synth.getModulation() != 96 || synth.getPitch() != 12300)
+        return 15;
+    flat.addFrom(0, 0, moving, 0, 0, rate, -1.f);
+    if (flat.getMagnitude(0, rate / 4, rate / 2) < .02f)
+        return 16;
+    synth.setPanelModulation(96);
+    synth.setPanelPitch(12300);
+    const auto panel = play(synth, .82f, rate, 0, true);
+    for (int channel = 0; channel < moving.getNumChannels(); ++channel)
+        moving.addFrom(channel, 0, panel, channel, 0, rate, -1.f);
+    if (moving.getMagnitude(rate / 10, rate / 2) > .0002f)
+        return 17;
+    synth.setPanelModulation(0);
+    synth.setPanelPitch(8192);
+
     if (argc >= 2)
     {
-        const bool textures = argc >= 3 && juce::String(argv[2]) == "--textures";
-        constexpr int excerpt = rate * 8;
-        const std::array<int, 4> presets = textures ? std::array<int, 4> { 11, 12, 13, 14 }
-                                                     : std::array<int, 4> { 0, 8, 5, 9 };
+        const auto mode = argc >= 3 ? juce::String(argv[2]) : juce::String();
+        const bool textures = mode == "--textures";
+        const bool voices = mode == "--voices";
+        const int excerpt = rate * (voices ? 5 : 8);
+        const std::vector<int> presets = voices ? std::vector<int> { 45, 49, 54, 60, 64, 70, 75 }
+            : textures ? std::vector<int> { 11, 12, 13, 14 } : std::vector<int> { 0, 8, 5, 9 };
         juce::AudioBuffer<float> demo(2, excerpt * static_cast<int>(std::size(presets)));
         juce::AudioBuffer<float> audio(2, block);
         const int notes[][5] { { 48, 55, 60, 64, 67 }, { 45, 52, 60, 64, 69 }, { 41, 53, 60, 65, 72 } };
         for (size_t take = 0; take < std::size(presets); ++take)
         {
-            synth.applyPerformance(presets[take]);
+            synth.applyPerformance(voices ? 0 : presets[take]);
+            if (voices)
+            {
+                synth.selectFactoryPatch(0, presets[take]);
+                set(synth, bma::layerID(0, "level"), .89f);
+                set(synth, bma::layerID(1, "on"), 0.f);
+                set(synth, "space", .24f);
+            }
             synth.prepareToPlay(rate, block);
             juce::MidiBuffer song;
-            for (int chord = 0; chord < 3; ++chord)
+            if (voices)
+            {
+                const int phrase[] { 60, 64, 67, 69, 72, 71, 67, 64 };
+                const int starts[] { 0, 425, 785, 1200, 1710, 2050, 2430, 3030 };
+                const int duration[] { 360, 290, 360, 430, 280, 310, 490, 870 };
+                for (int i = 0; i < 8; ++i)
+                {
+                    song.addEvent(juce::MidiMessage::noteOn(1, phrase[i], .67f + .06f * (i % 4)), starts[i] * rate / 1000);
+                    song.addEvent(juce::MidiMessage::noteOff(1, phrase[i]), (starts[i] + duration[i]) * rate / 1000);
+                }
+            }
+            for (int chord = 0; !voices && chord < 3; ++chord)
             {
                 const int start = chord * rate * 2;
                 for (int voice = 0; voice < 5; ++voice)
@@ -221,7 +265,7 @@ int main(int argc, char** argv)
         if (!saveWave(demo, juce::File::getCurrentWorkingDirectory().getChildFile(argv[1])))
             return 9;
 
-        if (argc >= 3 && !textures && juce::String(argv[2]).isNotEmpty())
+        if (argc >= 3 && !textures && !voices && mode.isNotEmpty())
         {
             synth.applyPerformance(6);
             const std::unique_ptr<juce::AudioProcessorEditor> editor(synth.createEditor());
@@ -233,6 +277,6 @@ int main(int argc, char** argv)
         }
     }
 
-    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose and sample sustain passed.\n";
+    std::cout << "Velocity, layering, reverb, state recall, MIDI timing, transpose, sample sustain and MIDI expression passed.\n";
     return 0;
 }

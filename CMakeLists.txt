@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
-project(BMA VERSION 0.2.0 LANGUAGES C CXX)
+project(BMA VERSION 0.3.0 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -38,12 +38,17 @@ juce_add_binary_data(BMA_Stage HEADER_NAME StageAssets.h NAMESPACE StageAssets S
     Sounds/Stage/StageMap.txt ${stage_samples})
 set_target_properties(BMA_Stage PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+file(GLOB palette_samples CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Sounds/Voices/*.ogg")
+juce_add_binary_data(BMA_Palette HEADER_NAME PaletteAssets.h NAMESPACE PaletteAssets SOURCES
+    Sounds/Voices/PaletteMap.txt ${palette_samples})
+set_target_properties(BMA_Palette PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_sources(BMA PRIVATE Source/BMA.cpp Source/Editor.cpp)
 target_compile_features(BMA PRIVATE cxx_std_17)
 target_compile_definitions(BMA PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_USE_MP3AUDIOFORMAT=0)
-target_link_libraries(BMA PRIVATE BMA_Grand BMA_Stage juce::juce_audio_utils juce::juce_recommended_config_flags)
+target_link_libraries(BMA PRIVATE BMA_Grand BMA_Stage BMA_Palette juce::juce_audio_utils juce::juce_recommended_config_flags)
 
 include(CTest)
 if(BUILD_TESTING)

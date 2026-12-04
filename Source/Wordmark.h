@@ -119,7 +119,7 @@ inline void drawWordmark(juce::Graphics& graphics, juce::Rectangle<float> bounds
     graphics.addTransform(AffineTransform::scale(scale).translated(
         bounds.getX(), bounds.getCentreY() - height * scale * .5f));
 
-    graphics.setColour(Colour(0xfff6efdf));
+    graphics.setGradientFill(ColourGradient(Colour(0xfffff8e9), 0.f, 0.f, Colour(0xffd6b985), 0.f, 38.f, false));
     graphics.fillPath(lettering);
 
     graphics.setColour(Colour(0xffd5af75));

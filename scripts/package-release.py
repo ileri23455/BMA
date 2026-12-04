@@ -9,7 +9,7 @@ parser.add_argument('output', type=Path, help='Directory for the installation ZI
 options = parser.parse_args()
 originals, release = options.input, options.output
 release.mkdir(parents=True, exist_ok=True)
-common = {'README.md', 'BodoniModa-OFL.txt', 'Salamander-LICENSE.txt', 'Greg-Sullivan-LICENSE.txt', 'VSCO-CE-LICENSE.txt'}
+common = {'README.md', 'SOUNDS.md', 'BodoniModa-OFL.txt', 'Salamander-LICENSE.txt', 'Greg-Sullivan-LICENSE.txt', 'VSCO-CE-LICENSE.txt'}
 start_here = {
     'Windows-x64': """BMA for Windows x64
 
@@ -17,7 +17,8 @@ Extract the entire ZIP before opening or copying any files.
 
 To play without a DAW:
 Open Standalone, then double-click BMA.exe. Choose your audio output
-and enable your MIDI keyboard from Audio / MIDI.
+and enable your MIDI keyboard from Audio / MIDI. Open SOUNDS.md
+for the factory sound guide.
 
 To install the VST3 in your DAW:
 Copy the entire VST3/BMA.vst3 folder to:
@@ -31,7 +32,8 @@ Extract the entire ZIP before opening or copying any files.
 
 To play without a DAW:
 Move Standalone/BMA.app to Applications and open BMA. Choose your
-audio output and enable your MIDI keyboard from Audio / MIDI.
+audio output and enable your MIDI keyboard from Audio / MIDI. Open SOUNDS.md
+for the factory sound guide.
 
 To install the VST3 in your DAW:
 Copy VST3/BMA.vst3 to ~/Library/Audio/Plug-Ins/VST3.

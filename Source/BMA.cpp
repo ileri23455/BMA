@@ -1,6 +1,7 @@
 #include "BMA.h"
 #include "GrandAssets.h"
 #include "StageAssets.h"
+#include "PaletteAssets.h"
 #include <map>
 #include <cmath>
 
@@ -143,8 +144,31 @@ class StageBank
 public:
     StageBank()
     {
+        addRegions(StageAssets::StageMap_txt, StageAssets::StageMap_txtSize, StageAssets::getNamedResource);
+        addRegions(PaletteAssets::PaletteMap_txt, PaletteAssets::PaletteMap_txtSize, PaletteAssets::getNamedResource);
+    }
+
+    const StageRegion* choose(SampleBank bank, int note, float velocity) const noexcept
+    {
+        const auto force = juce::jlimit(1, 127, juce::roundToInt(velocity * 127.f));
+        for (const auto& region : regions[static_cast<size_t>(bank)])
+            if (note >= region.lowKey && note <= region.highKey
+                && force >= region.lowVelocity && force <= region.highVelocity)
+                return &region;
+
+        return nullptr;
+    }
+
+private:
+    void addRegions(const char* map, int bytes, const char* (*findAsset)(const char*, int&))
+    {
         juce::OggVorbisAudioFormat format;
-        const auto mapping = juce::String::fromUTF8(StageAssets::StageMap_txt, StageAssets::StageMap_txtSize);
+        const auto mapping = juce::String::fromUTF8(map, bytes);
+        const juce::StringArray names {
+            "", "wurli", "pianet", "electricGrand", "ensemble", "ocarina", "pocketOcarina", "recorder",
+            "flute", "piccolo", "clarinet", "oboe", "bassoon", "trumpet", "horn", "trombone",
+            "harp", "vibes", "marimba", "mbira", "cello"
+        };
         for (const auto& row : juce::StringArray::fromLines(mapping))
         {
             juce::StringArray fields;
@@ -152,7 +176,7 @@ public:
             if (fields.size() != 11)
                 continue;
 
-            const auto group = juce::StringArray { "", "wurli", "pianet", "electricGrand", "ensemble" }.indexOf(fields[0]);
+            const auto group = names.indexOf(fields[0]);
             if (group <= 0)
                 continue;
 
@@ -160,7 +184,7 @@ public:
             if (take.audio.getNumSamples() == 0)
             {
                 int length = 0;
-                const auto* data = StageAssets::getNamedResource(fields[5].toRawUTF8(), length);
+                const auto* data = findAsset(fields[5].toRawUTF8(), length);
                 if (!loadRecording(take, format, data, length))
                     continue;
 
@@ -176,20 +200,8 @@ public:
         }
     }
 
-    const StageRegion* choose(SampleBank bank, int note, float velocity) const noexcept
-    {
-        const auto force = juce::jlimit(1, 127, juce::roundToInt(velocity * 127.f));
-        for (const auto& region : regions[static_cast<size_t>(bank)])
-            if (note >= region.lowKey && note <= region.highKey
-                && force >= region.lowVelocity && force <= region.highVelocity)
-                return &region;
-
-        return nullptr;
-    }
-
-private:
     std::map<juce::String, Recording> recordings;
-    std::array<std::vector<StageRegion>, 5> regions;
+    std::array<std::vector<StageRegion>, static_cast<size_t>(SampleBank::count)> regions;
 };
 
 const StageBank& stageBank()
@@ -221,14 +233,44 @@ public:
         clearSounds();
         addSound(source);
     }
+
+    void trackExpression(const juce::MidiBuffer& midi)
+    {
+        for (const auto event : midi)
+        {
+            const auto message = event.getMessage();
+            if (message.isPitchWheel() || message.isControllerOfType(1) || message.isControllerOfType(121))
+                handleMidiEvent(message);
+        }
+    }
+
+    void handleController(int channel, int type, int value) override
+    {
+        if ((type == 1 || type == 121) && juce::isPositiveAndBelow(channel - 1, 16))
+            modulation[static_cast<size_t>(channel - 1)] = type == 1 ? value : 0;
+        juce::Synthesiser::handleController(channel, type, value);
+    }
+
+    const std::array<int, 16>& modulationValues() const noexcept { return modulation; }
+
+private:
+    void handleMidiEvent(const juce::MidiMessage& midi) override
+    {
+        if (midi.isControllerOfType(121))
+            juce::Synthesiser::handleMidiEvent(juce::MidiMessage::pitchWheel(midi.getChannel(), 8192));
+        juce::Synthesiser::handleMidiEvent(midi);
+    }
+
+    std::array<int, 16> modulation {};
 };
 
 struct Voice final : juce::SynthesiserVoice
 {
     Voice(const Tables& waveTables, const GrandBank& grand, const StageBank& stage,
           std::atomic<float>& selection,
-          std::atomic<float>& shift, std::atomic<float>& globalShift)
-        : tables(waveTables), piano(grand), stageSounds(stage), patchIndex(selection), octave(shift), transpose(globalShift) {}
+          std::atomic<float>& shift, std::atomic<float>& globalShift, const std::array<int, 16>& channels)
+        : tables(waveTables), piano(grand), stageSounds(stage), patchIndex(selection), octave(shift),
+          transpose(globalShift), channelModulation(channels) {}
     bool canPlaySound(juce::SynthesiserSound* sound) override
     {
         return dynamic_cast<FactorySound*>(sound) != nullptr || dynamic_cast<SampleSound*>(sound) != nullptr;
@@ -252,6 +294,7 @@ struct Voice final : juce::SynthesiserVoice
             : region != nullptr ? region->recording : factoryGrand ? piano.choose(note, playingVelocity) : nullptr;
         factoryGrand = factoryGrand && sample != nullptr;
         factoryStage = region != nullptr;
+        paletteRecording = factoryStage && patch->bank >= SampleBank::ocarina;
         filteredL = filteredR = 0.f;
         const auto rate = static_cast<float>(getSampleRate());
         const auto cutoff = patch->colour < .3f ? 2100.f + velocity * 1900.f
@@ -266,6 +309,11 @@ struct Voice final : juce::SynthesiserVoice
             strength = .24f + .76f * velocity;
 
         touch = velocity;
+        modulation.reset(rate, .035);
+        for (int channel = 1; channel <= 16; ++channel)
+            if (isPlayingChannel(channel))
+                modulation.setCurrentAndTargetValue(channelModulation[static_cast<size_t>(channel - 1)] / 127.f);
+        expressionPhase = 0.f;
         phase = phaseB = phaseC = upper = 0.f;
         lfo = (note % 13) / 13.f;
         elapsed = 0.f;
@@ -280,7 +328,10 @@ struct Voice final : juce::SynthesiserVoice
         samplePos = 0.0;
         sampleGain = factoryGrand ? 2.85f : 1.f;
         if (factoryStage)
-            sampleGain = region->gain * (patch->bank == SampleBank::ensemble ? 1.8f : 2.25f);
+        {
+            const bool bowed = patch->bank == SampleBank::ensemble || patch->bank == SampleBank::cello;
+            sampleGain = region->gain * (paletteRecording ? 2.5f : bowed ? 1.8f : 2.25f);
+        }
 
         sampleRatio = 0.0;
         crossfade = 0.0;
@@ -312,9 +363,11 @@ struct Voice final : juce::SynthesiserVoice
         band = juce::jlimit(0, bandCount - 1, static_cast<int>(std::ceil(std::log2(hz * 1.16f / 18.f * 48000.f / static_cast<float>(getSampleRate())))));
         env.reset();
         env.setSampleRate(getSampleRate());
-        env.setParameters(sample != nullptr
-            ? juce::ADSR::Parameters { .002f, .20f, 1.f, (factoryGrand || factoryStage) ? patch->release : .42f }
-            : juce::ADSR::Parameters { patch->attack, patch->decay, patch->sustain, patch->release });
+        const bool shapedSample = paletteRecording || (factoryStage && patch->bank == SampleBank::ensemble);
+        if (sample == nullptr || shapedSample)
+            env.setParameters({ patch->attack, patch->decay, patch->sustain, patch->release });
+        else
+            env.setParameters({ .002f, .20f, 1.f, (factoryGrand || factoryStage) ? patch->release : .42f });
         pitchWheelMoved(wheel);
         env.noteOn();
     }
@@ -332,7 +385,11 @@ struct Voice final : juce::SynthesiserVoice
         bend = std::exp2((position - 8192) / 49152.f);
     }
 
-    void controllerMoved(int, int) override {}
+    void controllerMoved(int type, int value) override
+    {
+        if (type == 1 || type == 121)
+            modulation.setTargetValue(type == 1 ? value / 127.f : 0.f);
+    }
 
     void renderNextBlock(juce::AudioBuffer<float>& out, int start, int count) override
     {
@@ -355,6 +412,10 @@ struct Voice final : juce::SynthesiserVoice
                 break;
             }
 
+            const auto mod = modulation.getNextValue();
+            const auto vibrato = mod * tables.read(sine, 0, expressionPhase);
+            const auto expressiveStep = step * (1.f + .012f * vibrato);
+            advance(expressionPhase, 5.3f * invRate);
             float l = 0.f, r = 0.f;
             if (sample != nullptr)
             {
@@ -383,15 +444,23 @@ struct Voice final : juce::SynthesiserVoice
                     r = filteredR * sampleGain;
                 }
 
-                if (factoryStage && patch->bank != SampleBank::ensemble)
+                float voiceVibrato = 0.f;
+                const bool electricKeys = factoryStage && patch->bank <= SampleBank::electricGrand;
+                if (electricKeys || (factoryStage && patch->bank == SampleBank::vibes))
                 {
-                    const auto movement = tables.read(sine, 0, lfo) * (.09f + .21f * motion);
+                    const auto movement = tables.read(sine, 0, lfo) * (.08f + .24f * motion);
                     l *= 1.f + movement;
                     r *= 1.f - movement;
                     advance(lfo, (3.f + 3.f * motion) * invRate);
                 }
+                else if (paletteRecording && (patch->tone == Tone::wind || patch->tone == Tone::brass))
+                {
+                    voiceVibrato = tables.read(sine, 0, lfo) * (.0025f * motion) * juce::jlimit(0.f, 1.f, elapsed * 2.5f);
+                    advance(lfo, (4.4f + 1.4f * motion) * invRate);
+                    elapsed += invRate;
+                }
 
-                samplePos += sampleRatio * bend;
+                samplePos += sampleRatio * bend * (1.f + .012f * vibrato + voiceVibrato);
                 if (crossfade > 0.0 && samplePos >= sample->loopEnd)
                     samplePos = sample->loopStart + crossfade + samplePos - sample->loopEnd;
             }
@@ -477,27 +546,42 @@ struct Voice final : juce::SynthesiserVoice
                         renderTexture(l, r, fundamental, colour, motion, vibrato);
                         break;
                     case Tone::bass:
-                        l = r = fundamental * .77f + osc(saw, phase) * .26f + .09f * osc(sine, phase * 2.f);
+                    {
+                        const auto harmonics = (.12f + .65f * colour) * (.63f + .37f * strikeEnv);
+                        l = r = fundamental * .77f + osc(saw, phase) * harmonics + .09f * osc(sine, phase * 2.f);
+                        break;
+                    }
+                    case Tone::wind:
+                        l = r = fundamental * .74f + osc(reed, phase) * (.08f + .21f * colour * touch);
+                        break;
+                    case Tone::brass:
+                        l = r = fundamental * .45f + osc(saw, phase) * (.27f + .39f * colour * touch);
+                        break;
+                    case Tone::pluck:
+                        l = r = .70f * fundamental + .18f * bodyEnv * osc(sine, phase * 2.f)
+                            + .14f * strikeEnv * osc(sine, phase * 3.f);
+                        break;
+                    case Tone::count:
                         break;
                 }
                 const float vibratoDepth = patch->tone == Tone::strings ? .004f : .0006f * motion;
-                advance(phase, step * (1.f + vibratoDepth * vibrato));
+                advance(phase, expressiveStep * (1.f + vibratoDepth * vibrato));
                 if (patch->tone == Tone::bell || patch->texture == Texture::glass)
                 {
-                    advance(phaseB, step * (2.01f + .38f * motion));
-                    advance(phaseC, step * (2.74f + .91f * colour));
-                    advance(upper, step * (3.4f + .73f * motion));
+                    advance(phaseB, expressiveStep * (2.01f + .38f * motion));
+                    advance(phaseC, expressiveStep * (2.74f + .91f * colour));
+                    advance(upper, expressiveStep * (3.4f + .73f * motion));
                 }
                 else if (patch->tone == Tone::tine)
                 {
-                    advance(phaseB, step * (1.997f + .015f * colour));
-                    advance(phaseC, step * (3.f + .023f * motion));
-                    advance(upper, step * (4.997f + .033f * colour));
+                    advance(phaseB, expressiveStep * (1.997f + .015f * colour));
+                    advance(phaseC, expressiveStep * (3.f + .023f * motion));
+                    advance(upper, expressiveStep * (4.997f + .033f * colour));
                 }
                 else
                 {
-                    advance(phaseB, step * detune);
-                    advance(phaseC, step / detune);
+                    advance(phaseB, expressiveStep * detune);
+                    advance(phaseC, expressiveStep / detune);
                 }
                 float movement = 2.8f + motion * 5.f;
                 if (patch->tone == Tone::pad || patch->tone == Tone::texture)
@@ -627,9 +711,12 @@ private:
     std::atomic<float>& patchIndex;
     std::atomic<float>& octave;
     std::atomic<float>& transpose;
+    const std::array<int, 16>& channelModulation;
+    juce::SmoothedValue<float> modulation;
+    float expressionPhase = 0.f;
     const Patch* patch = nullptr;
     const Recording* sample = nullptr;
-    bool factoryGrand = false, factoryStage = false;
+    bool factoryGrand = false, factoryStage = false, paletteRecording = false;
     float filteredL = 0.f, filteredR = 0.f, sampleFilter = 1.f, sampleGain = 1.f;
     float strikeEnv = 1.f, bodyEnv = 1.f, shimmerEnv = 1.f;
     float strikeDecay = 1.f, bodyDecay = 1.f, shimmerDecay = 1.f;
@@ -685,7 +772,7 @@ struct Processor::Layer
     {
         auto& transpose = *params.getRawParameterValue("transpose");
         for (int i = 0; i < 24; ++i)
-            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *octave, transpose));
+            synth.addVoice(new Voice(tables(), grandBank(), stageBank(), *patch, *octave, transpose, synth.modulationValues()));
         synth.addSound(new FactorySound());
     }
     Engine synth;
@@ -766,6 +853,7 @@ void Processor::prepareToPlay(double rate, int block)
 {
     scratch.setSize(2, juce::jmax(1, block));
     midiWindow.ensureSize(4096);
+    expressionMidi.ensureSize(4096);
     keyboard.reset();
     scopeStride = juce::jmax(1, static_cast<int>(rate / 3000.0));
     scopeCountdown = 0;
@@ -795,11 +883,45 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
         return;
 
     keyboard.processNextMidiBuffer(midi, 0, count, true);
-    if (!midi.isEmpty())
+    const auto pitch = panelPitch.exchange(-1);
+    const auto mod = panelModulation.exchange(-1);
+    const juce::MidiBuffer* playback = &midi;
+    if (pitch >= 0 || mod >= 0)
+    {
+        expressionMidi.clear();
+        for (int channel = 1; channel <= 16; ++channel)
+        {
+            if (pitch >= 0)
+                expressionMidi.addEvent(juce::MidiMessage::pitchWheel(channel, pitch), 0);
+            if (mod >= 0)
+                expressionMidi.addEvent(juce::MidiMessage::controllerEvent(channel, 1, mod), 0);
+        }
+        expressionMidi.addEvents(midi, 0, count, 0);
+        playback = &expressionMidi;
+    }
+
+    for (const auto event : *playback)
+    {
+        const auto message = event.getMessage();
+        if (message.isPitchWheel())
+            lastPitch.store(message.getPitchWheelValue());
+        else if (message.isControllerOfType(1))
+            lastModulation.store(message.getControllerValue());
+        else if (message.isControllerOfType(121))
+        {
+            lastPitch.store(8192);
+            lastModulation.store(0);
+        }
+    }
+
+    if (!playback->isEmpty())
         midiActivity.fetch_add(1, std::memory_order_relaxed);
     for (auto& layer : layers)
     {
         const bool on = layer->on->load() > .5f;
+        // Keep controller positions current even when a layer is muted.
+        if (!on)
+            layer->synth.trackExpression(*playback);
         // Let held voices fade to zero when a layer is switched off mid-note.
         if (!on && !layer->enabled)
             continue;
@@ -823,12 +945,12 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
             // For an oversized block, render the whole layer directly in small windows
             // using a timestamp-adjusted view of that window's MIDI.
             if (on && start == 0 && length == count)
-                layer->synth.renderNextBlock(scratch, midi, 0, length);
+                layer->synth.renderNextBlock(scratch, *playback, 0, length);
             else
             {
                 midiWindow.clear();
                 if (on)
-                    midiWindow.addEvents(midi, start, length, -start);
+                    midiWindow.addEvents(*playback, start, length, -start);
                 layer->synth.renderNextBlock(scratch, midiWindow, 0, length);
             }
             auto* left = output.getWritePointer(0, start);
@@ -972,6 +1094,36 @@ void Processor::setStateInformation(const void* data, int bytes)
         if (path.isEmpty() || !loadSample(i, juce::File(path), static_cast<int>(state.getProperty(layerID(i, "root"), 60))))
             clearSample(i);
     }
+}
+
+void Processor::setPanelModulation(int value) noexcept
+{
+    value = juce::jlimit(0, 127, value);
+    lastModulation.store(value);
+    panelModulation.store(value);
+}
+
+void Processor::setPanelPitch(int value) noexcept
+{
+    value = juce::jlimit(0, 16383, value);
+    lastPitch.store(value);
+    panelPitch.store(value);
+}
+
+void Processor::selectFactoryPatch(int layer, int index)
+{
+    if (!juce::isPositiveAndBelow(layer, layerCount) || !juce::isPositiveAndBelow(index, patchCount))
+        return;
+
+    clearSample(layer);
+    auto apply = [](juce::RangedAudioParameter& parameter, float value)
+    {
+        parameter.beginChangeGesture();
+        parameter.setValueNotifyingHost(parameter.convertTo0to1(value));
+        parameter.endChangeGesture();
+    };
+    apply(*parameters.getParameter(layerID(layer, "patch")), static_cast<float>(index));
+    apply(*parameters.getParameter(layerID(layer, "on")), 1.f);
 }
 
 void Processor::applyPerformance(int index)
