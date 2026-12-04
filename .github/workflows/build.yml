@@ -29,6 +29,8 @@ jobs:
           ./build/Release/BMA_Smoke.exe BMA-worship-demo.wav --worship
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Release/BMA_Smoke.exe BMA-gospel-demo.wav --gospel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./build/Release/BMA_Smoke.exe BMA-bells-demo.wav --bells
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
@@ -39,6 +41,7 @@ jobs:
             BMA-voices-demo.wav
             BMA-worship-demo.wav
             BMA-gospel-demo.wav
+            BMA-bells-demo.wav
       - name: Package native app and plugins
         shell: bash
         run: |

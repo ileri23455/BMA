@@ -1,10 +1,10 @@
 # BMA
 
-BMA combines up to eight sounds on one keyboard. The library includes 700 individual sounds and 119 performance presets, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+BMA combines up to eight sounds on one keyboard. The library includes 750 individual sounds and 144 performance presets, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
 
 ## Play
 
-Open **Sound Library** to search by name or description and filter by family. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for the individual sounds and the Worship Collection performances.
+Open **Sound Library** to search by name or description and filter by family. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for the individual sounds and the new worship and producer performances.
 
 Drag the vertical **PITCH** slider beside the keyboard to bend up or down by two semitones. It returns to center when released. The **MOD** slider controls modulation and stays at the position you set. Double-click **MOD** to reset it. External MIDI pitch bend and CC1 update the sliders and the instrument.
 
@@ -38,6 +38,10 @@ In a layer, choose **Sample…** and select the source note C3, C4, or C5. BMA m
 
 MaNiFy Essential Patches and Synthage 1.4 are Kontakt libraries. BMA does not load Kontakt instruments. You can import individual audio files if your license allows that use, or run the Kontakt library separately on another track in a DAW. Neither commercial library is bundled with BMA.
 
+### Producer bells
+
+Search the **Bells & Mallets** family for **Night Run Glass Bell**, **808 Pocket Bell**, **Late Night RnB Bell**, and **Gospel Tine Bell**. Try **Concert Tubular Chime** or **Velvet Hand Chime** for a recorded metal strike and tail. The dedicated bells demo plays the four recorded bell registrations followed by the six original synthesized ones.
+
 ## Native builds
 
 On Windows install CMake and Visual Studio with Desktop development with C++. On macOS install CMake and Xcode or its command line tools. The first configure downloads the pinned JUCE dependency. All factory audio is included in this project.
@@ -62,7 +66,7 @@ The Concert Grand and related C5 presets use **Salamander Grand Piano V3** by Al
 
 The flute, piccolo, clarinet, oboe, bassoon, trumpet, French horn, trombone, harp, marimba, cello and violin ensembles, solo violin articulations, and the granular sources use recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
 
-The ocarinas, alto recorder, vibraphone, mbira, Studio B Grand, Knight and Yamaha uprights, pipe organs, and glockenspiel use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
+The ocarinas, alto recorder, vibraphone, mbira, Studio B Grand, Knight and Yamaha uprights, pipe organs, glockenspiel, tubular bells, hand chimes, and pitched bell-tree hits use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
 
 **Solo Cello Arco** and **Solo Cello Pizzicato** use the University of Iowa Electronic Music Studios’ cello recordings from the Musical Instrument Samples project, directed by Lawrence Fritts. BMA selected and tuned the recordings, resampled them, and built sustain loops for the bowed takes. [University of Iowa cello recordings](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html)
 

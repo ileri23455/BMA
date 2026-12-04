@@ -247,7 +247,7 @@ int main(int argc, char** argv)
     const auto& performances = bma::Processor::performanceNames;
     const auto split = performances.indexOf("Choir Left / Sunday Grand");
     const auto newGrand = findPatch("Gospel Concert Grand Stage");
-    if (performances.size() != 119 || split < 0 || newGrand < bma::legacyPatchCount
+    if (performances.size() != 144 || split < 0 || newGrand < bma::legacyPatchCount
         || synth.parameters.getParameter(bma::layerID(0, "patch"))->getNumSteps() != bma::legacyPatchCount)
         return 21;
 
@@ -296,27 +296,36 @@ int main(int argc, char** argv)
         const bool voices = mode == "--voices";
         const bool worship = mode == "--worship";
         const bool gospel = mode == "--gospel";
-        const int excerpt = rate * (voices ? 5 : worship || gospel ? 12 : 8);
-        const std::vector<int> presets = gospel ? std::vector<int> {
+        const bool bells = mode == "--bells";
+        const int excerpt = rate * (bells ? 6 : voices ? 5 : worship || gospel ? 12 : 8);
+        const std::vector<int> presets = bells ? std::vector<int> {
+            findPatch("Concert Tubular Chime Stage"), findPatch("Deep Bronze Tubular Bell Stage"),
+            findPatch("Velvet Hand Chime Stage"), findPatch("Gilded Bell Tree Stage"),
+            findPatch("Night Run Glass Bell Stage"), findPatch("Pocket Music Box Stage"),
+            findPatch("808 Pocket Bell Stage"), findPatch("Late Night RnB Bell Stage"),
+            findPatch("Gospel Tine Bell Stage"), findPatch("Cinema Impact Bell Stage") }
+            : gospel ? std::vector<int> {
             performances.indexOf("Gospel Piano + Prayer Pad"), performances.indexOf("Gospel EP + Warm Pad"),
             performances.indexOf("Grand + Chamber Strings"), performances.indexOf("Chorus Piano + Surround Pad"), split,
             performances.indexOf("Upright Prayer + Candlelight"), performances.indexOf("Pipe Chapel + Gentle Choir") }
             : worship ? std::vector<int> { 15, 16, soloViolin, soloCello, 18 }
             : voices ? std::vector<int> { 45, 49, 54, 60, 64, 70, 75 }
             : textures ? std::vector<int> { 11, 12, 13, 14 } : std::vector<int> { 0, 8, 5, 9 };
+        if (std::any_of(presets.begin(), presets.end(), [](int preset) { return preset < 0; }))
+            return 26;
         juce::AudioBuffer<float> demo(2, excerpt * static_cast<int>(std::size(presets)));
         juce::AudioBuffer<float> audio(2, block);
         const int notes[][5] { { 48, 55, 60, 64, 67 }, { 45, 52, 60, 64, 69 }, { 41, 53, 60, 65, 72 } };
         for (size_t take = 0; take < std::size(presets); ++take)
         {
             const bool soloString = worship && (take == 2 || take == 3);
-            synth.applyPerformance(voices || soloString ? 0 : presets[take]);
-            if (voices || soloString)
+            synth.applyPerformance(voices || soloString || bells ? 0 : presets[take]);
+            if (voices || soloString || bells)
             {
                 synth.selectFactoryPatch(0, presets[take]);
                 set(synth, bma::layerID(0, "level"), .89f);
                 set(synth, bma::layerID(1, "on"), 0.f);
-                set(synth, "space", .24f);
+                set(synth, "space", bells ? .11f : .24f);
             }
             synth.prepareToPlay(rate, block);
             juce::MidiBuffer song;
@@ -333,18 +342,19 @@ int main(int argc, char** argv)
                     song.addEvent(juce::MidiMessage::noteOff(1, note), (starts[i] + lengths[i]) * rate / 1000);
                 }
             }
-            else if (voices)
+            else if (voices || bells)
             {
                 const int phrase[] { 60, 64, 67, 69, 72, 71, 67, 64 };
                 const int starts[] { 0, 425, 785, 1200, 1710, 2050, 2430, 3030 };
                 const int duration[] { 360, 290, 360, 430, 280, 310, 490, 870 };
                 for (int i = 0; i < 8; ++i)
                 {
-                    song.addEvent(juce::MidiMessage::noteOn(1, phrase[i], .67f + .06f * (i % 4)), starts[i] * rate / 1000);
+                    const auto force = bells ? .46f + .14f * (i % 4) : .67f + .06f * (i % 4);
+                    song.addEvent(juce::MidiMessage::noteOn(1, phrase[i], force), starts[i] * rate / 1000);
                     song.addEvent(juce::MidiMessage::noteOff(1, phrase[i]), (starts[i] + duration[i]) * rate / 1000);
                 }
             }
-            for (int chord = 0; !voices && !soloString && chord < 3; ++chord)
+            for (int chord = 0; !voices && !soloString && !bells && chord < 3; ++chord)
             {
                 const int start = chord * rate * (worship || gospel ? 3 : 2);
                 for (int voice = 0; voice < 5; ++voice)
@@ -382,7 +392,7 @@ int main(int argc, char** argv)
         if (!saveWave(demo, juce::File::getCurrentWorkingDirectory().getChildFile(argv[1])))
             return 9;
 
-        if (argc >= 3 && !textures && !voices && !worship && !gospel && mode.isNotEmpty())
+        if (argc >= 3 && !textures && !voices && !worship && !gospel && !bells && mode.isNotEmpty())
         {
             synth.applyPerformance(6);
             const std::unique_ptr<juce::AudioProcessorEditor> editor(synth.createEditor());

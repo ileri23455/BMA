@@ -1,6 +1,6 @@
 # BMA Sound Guide
 
-BMA includes 700 factory sound presets and 119 performance presets. Search names, descriptions, or families in the instrument’s **Library**. The expanded banks combine recorded articulations and original synth designs with named performance profiles.
+BMA includes 750 factory sound presets and 144 performance presets. Search names, descriptions, or families in the instrument’s **Library**. The expanded banks combine recorded articulations and original synth designs with named performance profiles.
 
 For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**, or **Studio B Grand Warm**. For natural strings, try **Solo Violin Arco Direct**, **Solo Cello Arco Warm**, and **Violin Section Spiccato Bright**.
 
@@ -638,6 +638,56 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Sunday Warm Vibes Wide | Recorded vibraphone with gentle tremolo and mellow overtones. Broader stereo spread with more movement. |
 | Sunday Warm Vibes Bloom | Recorded vibraphone with gentle tremolo and mellow overtones. Slower onset and longer fade for overlapping chords. |
 | Sunday Warm Vibes Clear | Recorded vibraphone with gentle tremolo and mellow overtones. Faster attack and extra presence for a full band. |
+| Concert Tubular Chime Stage | Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring. Balanced for live playing. |
+| Concert Tubular Chime Soft | Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring. Soften the attack and tone for quiet passages. |
+| Concert Tubular Chime Wide | Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring. Broader stereo spread with more movement. |
+| Concert Tubular Chime Bloom | Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring. Slower onset and longer fade for overlapping chords. |
+| Concert Tubular Chime Clear | Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring. Faster attack and extra presence for a full band. |
+| Deep Bronze Tubular Bell Stage | A second recorded tubular set with a weightier body and two strike velocities. Balanced for live playing. |
+| Deep Bronze Tubular Bell Soft | A second recorded tubular set with a weightier body and two strike velocities. Soften the attack and tone for quiet passages. |
+| Deep Bronze Tubular Bell Wide | A second recorded tubular set with a weightier body and two strike velocities. Broader stereo spread with more movement. |
+| Deep Bronze Tubular Bell Bloom | A second recorded tubular set with a weightier body and two strike velocities. Slower onset and longer fade for overlapping chords. |
+| Deep Bronze Tubular Bell Clear | A second recorded tubular set with a weightier body and two strike velocities. Faster attack and extra presence for a full band. |
+| Velvet Hand Chime Stage | Recorded pitched hand chimes with a clear center and the metal's natural fade. Balanced for live playing. |
+| Velvet Hand Chime Soft | Recorded pitched hand chimes with a clear center and the metal's natural fade. Soften the attack and tone for quiet passages. |
+| Velvet Hand Chime Wide | Recorded pitched hand chimes with a clear center and the metal's natural fade. Broader stereo spread with more movement. |
+| Velvet Hand Chime Bloom | Recorded pitched hand chimes with a clear center and the metal's natural fade. Slower onset and longer fade for overlapping chords. |
+| Velvet Hand Chime Clear | Recorded pitched hand chimes with a clear center and the metal's natural fade. Faster attack and extra presence for a full band. |
+| Gilded Bell Tree Stage | Individual recorded bell-tree strikes with a light transient and natural high partials. Balanced for live playing. |
+| Gilded Bell Tree Soft | Individual recorded bell-tree strikes with a light transient and natural high partials. Soften the attack and tone for quiet passages. |
+| Gilded Bell Tree Wide | Individual recorded bell-tree strikes with a light transient and natural high partials. Broader stereo spread with more movement. |
+| Gilded Bell Tree Bloom | Individual recorded bell-tree strikes with a light transient and natural high partials. Slower onset and longer fade for overlapping chords. |
+| Gilded Bell Tree Clear | Individual recorded bell-tree strikes with a light transient and natural high partials. Faster attack and extra presence for a full band. |
+| Night Run Glass Bell Stage | Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix. Balanced for live playing. |
+| Night Run Glass Bell Soft | Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix. Soften the attack and tone for quiet passages. |
+| Night Run Glass Bell Wide | Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix. Broader stereo spread with more movement. |
+| Night Run Glass Bell Bloom | Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix. Slower onset and longer fade for overlapping chords. |
+| Night Run Glass Bell Clear | Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix. Faster attack and extra presence for a full band. |
+| Pocket Music Box Stage | Music-box style struck comb with a quick accent and a narrow, stable center. Balanced for live playing. |
+| Pocket Music Box Soft | Music-box style struck comb with a quick accent and a narrow, stable center. Soften the attack and tone for quiet passages. |
+| Pocket Music Box Wide | Music-box style struck comb with a quick accent and a narrow, stable center. Broader stereo spread with more movement. |
+| Pocket Music Box Bloom | Music-box style struck comb with a quick accent and a narrow, stable center. Slower onset and longer fade for overlapping chords. |
+| Pocket Music Box Clear | Music-box style struck comb with a quick accent and a narrow, stable center. Faster attack and extra presence for a full band. |
+| 808 Pocket Bell Stage | Short tuned bell pluck with a clear transient that leaves room for an 808 bass. Balanced for live playing. |
+| 808 Pocket Bell Soft | Short tuned bell pluck with a clear transient that leaves room for an 808 bass. Soften the attack and tone for quiet passages. |
+| 808 Pocket Bell Wide | Short tuned bell pluck with a clear transient that leaves room for an 808 bass. Broader stereo spread with more movement. |
+| 808 Pocket Bell Bloom | Short tuned bell pluck with a clear transient that leaves room for an 808 bass. Slower onset and longer fade for overlapping chords. |
+| 808 Pocket Bell Clear | Short tuned bell pluck with a clear transient that leaves room for an 808 bass. Faster attack and extra presence for a full band. |
+| Late Night RnB Bell Stage | Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords. Balanced for live playing. |
+| Late Night RnB Bell Soft | Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords. Soften the attack and tone for quiet passages. |
+| Late Night RnB Bell Wide | Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords. Broader stereo spread with more movement. |
+| Late Night RnB Bell Bloom | Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords. Slower onset and longer fade for overlapping chords. |
+| Late Night RnB Bell Clear | Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords. Faster attack and extra presence for a full band. |
+| Gospel Tine Bell Stage | Bell-like electric tines that soften at low velocity and brighten on chord accents. Balanced for live playing. |
+| Gospel Tine Bell Soft | Bell-like electric tines that soften at low velocity and brighten on chord accents. Soften the attack and tone for quiet passages. |
+| Gospel Tine Bell Wide | Bell-like electric tines that soften at low velocity and brighten on chord accents. Broader stereo spread with more movement. |
+| Gospel Tine Bell Bloom | Bell-like electric tines that soften at low velocity and brighten on chord accents. Slower onset and longer fade for overlapping chords. |
+| Gospel Tine Bell Clear | Bell-like electric tines that soften at low velocity and brighten on chord accents. Faster attack and extra presence for a full band. |
+| Cinema Impact Bell Stage | Weighty tuned impact with a deep fundamental and long inharmonic resonance. Balanced for live playing. |
+| Cinema Impact Bell Soft | Weighty tuned impact with a deep fundamental and long inharmonic resonance. Soften the attack and tone for quiet passages. |
+| Cinema Impact Bell Wide | Weighty tuned impact with a deep fundamental and long inharmonic resonance. Broader stereo spread with more movement. |
+| Cinema Impact Bell Bloom | Weighty tuned impact with a deep fundamental and long inharmonic resonance. Slower onset and longer fade for overlapping chords. |
+| Cinema Impact Bell Clear | Weighty tuned impact with a deep fundamental and long inharmonic resonance. Faster attack and extra presence for a full band. |
 
 ## Cinematic textures
 
@@ -769,9 +819,9 @@ For worship, start with **Velvet Prayer Pad Warm**, **Chapel Organ Pad Prayer**,
 | Harp Motion Bright | Recorded harp plucks with a natural string decay. Clearer high harmonics to sit above a full band. |
 | Harp Motion Floating | Recorded harp plucks with a natural string decay. Long, moving tail for sparse arrangements. |
 
-## Worship performances
+## Worship and producer performances
 
-A performance loads a complete mix across the eight-layer mixer. The 100 Worship Collection performances include full-keyboard stacks and split combinations.
+A performance loads a complete mix across the eight-layer mixer. The 125 new performances include worship stacks, splits, and layered producer bells.
 
 | Performance | Sounds and layout |
 | --- | --- |
@@ -875,3 +925,28 @@ A performance loads a complete mix across the eight-layer mixer. The 100 Worship
 | Gospel Drawbars + Staccato Strings | Evening Drawbars Wide with Pizzicato Chamber Violin Stage. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
 | Gospel Drawbars + Wide Pipes | Evening Drawbars Bloom with Sanctuary Full Pipes Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
 | Gospel Drawbars + Amber Keys | Evening Drawbars Clear with Amber Reed EP Clear. Full-keyboard layer. |
+| Producer Glass Bell + Distant Pad | Night Run Glass Bell Stage with Night Service Pad Soft. Full-keyboard layer. |
+| Producer Glass Bell + Velvet Chime | Night Run Glass Bell Soft with Velvet Hand Chime Soft. Full-keyboard layer. |
+| Producer Glass Bell + Wider Hook | Night Run Glass Bell Wide with Gilded Bell Tree Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Producer Glass Bell + Air Halo | Night Run Glass Bell Bloom with Blue Dawn Pad Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Producer Glass Bell + Pocket Strike | Night Run Glass Bell Clear with 808 Pocket Bell Stage. Full-keyboard layer. |
+| 808 Bell Keys + Music Box | 808 Pocket Bell Stage with Pocket Music Box Stage. Full-keyboard layer. |
+| 808 Bell Keys + Dark Glass | 808 Pocket Bell Soft with Night Run Glass Bell Soft. Full-keyboard layer. |
+| 808 Bell Keys + Short Tines | 808 Pocket Bell Wide with Gospel Tine Bell Clear. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| 808 Bell Keys + Bronze Accent | 808 Pocket Bell Bloom with Deep Bronze Tubular Bell Clear. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| 808 Bell Keys + Silver Attack | 808 Pocket Bell Clear with Gilded Bell Tree Clear. Full-keyboard layer. |
+| RnB Bell Keys + Velvet EP | Late Night RnB Bell Stage with Sunday Gospel EP Soft. Full-keyboard layer. |
+| RnB Bell Keys + Candlelight | Late Night RnB Bell Soft with Candlelight Analog Pad Soft. Full-keyboard layer. |
+| RnB Bell Keys + Hand Chime | Late Night RnB Bell Wide with Velvet Hand Chime Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| RnB Bell Keys + Velvet Upright | Late Night RnB Bell Bloom with Velvet Knight Upright Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| RnB Bell Keys + Air Voices | Late Night RnB Bell Clear with Evening Choir Ooh Soft. Full-keyboard layer. |
+| Gospel Bell Keys + Prayer Pad | Gospel Tine Bell Stage with Altar Silk Pad Stage. Full-keyboard layer. |
+| Gospel Bell Keys + Gospel Grand | Gospel Tine Bell Soft with Gospel Concert Grand Soft. Full-keyboard layer. |
+| Gospel Bell Keys + Full Pipes | Gospel Tine Bell Wide with Sanctuary Full Pipes Soft. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Bell Keys + Bowed Silk | Gospel Tine Bell Bloom with Bowed Silk Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Gospel Bell Keys + Bright Chime | Gospel Tine Bell Clear with Concert Tubular Chime Clear. Full-keyboard layer. |
+| Cinematic Bells + Bronze Tube | Cinema Impact Bell Stage with Deep Bronze Tubular Bell Stage. Full-keyboard layer. |
+| Cinematic Bells + Concert Chimes | Cinema Impact Bell Soft with Concert Tubular Chime Soft. Full-keyboard layer. |
+| Cinematic Bells + Tremolo Strings | Cinema Impact Bell Wide with Chapel Tremolo Violins Wide. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Cinematic Bells + Halo Swell | Cinema Impact Bell Bloom with Open Heaven Pad Bloom. Full-keyboard layer. A quiet Blue Dawn Pad Soft layer enters at G3. |
+| Cinematic Bells + Bell Tree | Cinema Impact Bell Clear with Gilded Bell Tree Stage. Full-keyboard layer. |

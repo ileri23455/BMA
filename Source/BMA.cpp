@@ -16,6 +16,24 @@ constexpr int tableSize = 1024;
 constexpr int bandCount = 11;
 enum Wave { sine, saw, pulse, pianoBody, pianoHammer, reed, organ, vowelOpen, vowelRound, triangle, waveCount };
 
+struct BellPartialProfile
+{
+    float first, second, hammer;
+    float firstLevel, secondLevel, hammerDepth;
+    float strikeDecay, bodyDecay, shimmerDecay;
+};
+
+// Each model has its own resonant frequencies and decay rates.
+constexpr BellPartialProfile producerBells[] {
+    { 2.00f, 3.00f, 4.00f, .22f, .12f, .30f, 11.f, 1.4f, 3.8f },
+    { 2.01f, 4.18f, 5.73f, .25f, .17f, .50f, 16.f, 1.7f, 6.1f }, // crystal
+    { 3.02f, 6.91f, 8.33f, .29f, .19f, .39f, 26.f, 2.7f, 9.0f }, // clockwork
+    { 1.99f, 3.62f, 5.06f, .26f, .11f, .62f, 39.f, 6.0f, 13.f }, // pocket
+    { 2.01f, 3.91f, 3.12f, .18f, .11f, .35f, 12.f, 1.25f, 4.2f }, // velour
+    { 2.00f, 3.06f, 5.03f, .31f, .18f, .55f, 22.f, 1.9f, 6.8f }, // tines
+    { 2.44f, 4.09f, 6.83f, .29f, .15f, .42f, 13.f, .73f, 2.9f }, // impact
+};
+
 struct Tables
 {
     std::array<std::array<std::array<float, tableSize + 1>, bandCount>, waveCount> data {};
@@ -218,7 +236,8 @@ private:
             "harp", "vibes", "marimba", "mbira", "cello",
             "violinSolo", "violinSoloPizz", "violinSoloTrem", "violinSoloSpic", "violinPizz", "violinTrem",
             "violinSpic", "celloPizz", "celloTrem", "celloSolo", "celloSoloPizz", "studioGrand",
-            "knight", "yamahaUpright", "pipeQuiet", "pipeFull", "glock"
+            "knight", "yamahaUpright", "pipeQuiet", "pipeFull", "glock",
+            "tubularBright", "tubularDeep", "handChime", "bellTree"
         };
         for (const auto& row : juce::StringArray::fromLines(mapping))
         {
@@ -407,6 +426,13 @@ struct Voice final : juce::SynthesiserVoice
         strikeDecay = std::exp(-(4.9f + 5.2f * patch->colour + hz * .003f) / rate);
         bodyDecay = std::exp(-(.65f + .8f * patch->motion + hz * .001f) / rate);
         shimmerDecay = std::exp(-(1.5f + patch->colour * 2.5f + hz * .002f) / rate);
+        if (patch->bellVoice != BellVoice::classic)
+        {
+            const auto& model = producerBells[static_cast<size_t>(patch->bellVoice)];
+            strikeDecay = std::exp(-(model.strikeDecay + .002f * hz) / rate);
+            bodyDecay = std::exp(-(model.bodyDecay + .0005f * hz) / rate);
+            shimmerDecay = std::exp(-(model.shimmerDecay + .001f * hz) / rate);
+        }
         samplePos = 0.0;
         sampleGain = factoryGrand ? 2.85f : 1.f;
         if (factoryStage)
@@ -486,6 +512,8 @@ struct Voice final : juce::SynthesiserVoice
         const auto motion = patch->motion;
         const auto detune = patch->tone == Tone::pad ? 1.001f + .0045f * motion : 1.002f + .012f * motion;
         const auto stereo = .40f + 1.11f * patch->width;
+        const auto& bell = producerBells[static_cast<size_t>(patch->bellVoice)];
+        const bool producerBell = patch->bellVoice != BellVoice::classic;
         auto* left = out.getWritePointer(0, start);
         auto* right = out.getWritePointer(1, start);
         for (int i = 0; i < count; ++i)
@@ -611,6 +639,20 @@ struct Voice final : juce::SynthesiserVoice
                     }
                     case Tone::bell:
                     {
+                        if (producerBell)
+                        {
+                            const auto force = .23f + .77f * touch * touch;
+                            const auto index = bell.hammerDepth * colour * force * strikeEnv * fmBandwidth;
+                            const auto strike = osc(sine, upper);
+                            const auto core = osc(sine, phase + index * strike);
+                            const auto first = osc(sine, phaseB) * bell.firstLevel * bodyEnv;
+                            const auto air = bell.secondLevel * (.38f + .62f * colour) * shimmerEnv;
+                            const auto spread = (.01f + .04f * motion) * vibrato;
+                            l = .66f * core + first + air * osc(sine, phaseC + spread);
+                            r = .66f * core + first + air * osc(sine, phaseC - spread);
+                            break;
+                        }
+
                         const auto strike = fmBandwidth * (.10f + .53f * touch * touch) * colour * strikeEnv;
                         const auto partial = .33f * colour * bodyEnv;
                         const auto core = osc(sine, phase + strike * osc(sine, upper + .19f * osc(sine, phaseC)));
@@ -645,7 +687,13 @@ struct Voice final : juce::SynthesiserVoice
                 }
                 const float vibratoDepth = patch->tone == Tone::strings ? .004f : .0006f * motion;
                 advance(phase, expressiveStep * (1.f + vibratoDepth * vibrato));
-                if (patch->tone == Tone::bell || patch->texture == Texture::glass)
+                if (producerBell)
+                {
+                    advance(phaseB, expressiveStep * bell.first);
+                    advance(phaseC, expressiveStep * bell.second);
+                    advance(upper, expressiveStep * bell.hammer);
+                }
+                else if (patch->tone == Tone::bell || patch->texture == Texture::glass)
                 {
                     advance(phaseB, expressiveStep * (2.01f + .38f * motion));
                     advance(phaseC, expressiveStep * (2.74f + .91f * colour));

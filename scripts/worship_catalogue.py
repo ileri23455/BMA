@@ -43,9 +43,27 @@ registrations = [
     ("Silver Chime Keys", "bell", "none", "warm", (.005, 2.9, .14, 1.28, .54, .45), "Pitched FM chimes with a softer attack and lingering metallic partials"),
     ("Sunday Warm Vibes", "bell", "vibes", "warm", (.006, 2.8, .17, .78, .43, .42), "Recorded vibraphone with gentle tremolo and mellow overtones"),
     ("Chapel Breath Flute", "wind", "flute", "warm", (.052, 2.6, .93, .66, .56, .34), "Recorded flute with measured onset, natural breath and a soft vibrato"),
+    ("Concert Tubular Chime", "bell", "tubularBright", "warm", (.003, 4.0, .13, 1.36, .68, .18), "Recorded orchestral tubular chimes with soft and strong attacks and a long tuned ring"),
+    ("Deep Bronze Tubular Bell", "bell", "tubularDeep", "warm", (.004, 3.8, .14, 1.24, .52, .16), "A second recorded tubular set with a weightier body and two strike velocities"),
+    ("Velvet Hand Chime", "bell", "handChime", "warm", (.003, 3.0, .13, .82, .56, .26), "Recorded pitched hand chimes with a clear center and the metal's natural fade"),
+    ("Gilded Bell Tree", "bell", "bellTree", "warm", (.003, 2.4, .11, .65, .71, .31), "Individual recorded bell-tree strikes with a light transient and natural high partials"),
+    ("Night Run Glass Bell", "bell", "none", "warm", (.003, 2.15, .12, .48, .53, .42), "Glassy FM hook with detuned upper partials and a dry tail for space in a drum mix"),
+    ("Pocket Music Box", "bell", "none", "warm", (.002, 1.60, .08, .36, .69, .16), "Music-box style struck comb with a quick accent and a narrow, stable center"),
+    ("808 Pocket Bell", "bell", "none", "warm", (.002, .69, .025, .24, .61, .32), "Short tuned bell pluck with a clear transient that leaves room for an 808 bass"),
+    ("Late Night RnB Bell", "bell", "none", "warm", (.006, 2.60, .15, .95, .44, .54), "Dark, rounded bell keys with stereo sidebands and a mellow release for legato chords"),
+    ("Gospel Tine Bell", "bell", "none", "warm", (.003, 2.50, .20, .64, .62, .39), "Bell-like electric tines that soften at low velocity and brighten on chord accents"),
+    ("Cinema Impact Bell", "bell", "none", "warm", (.009, 4.05, .18, 1.62, .48, .44), "Weighty tuned impact with a deep fundamental and long inharmonic resonance"),
 ]
 
 textures = {"Evening Choir Ooh": "choir", "Bowed Room Texture": "granular"}
+bell_models = {
+    "Night Run Glass Bell": "crystal",
+    "Pocket Music Box": "clockwork",
+    "808 Pocket Bell": "pocket",
+    "Late Night RnB Bell": "velour",
+    "Gospel Tine Bell": "tines",
+    "Cinema Impact Bell": "impact",
+}
 
 # Flavor changes are relative to the source registration's voicing.
 profiles = [
@@ -63,7 +81,7 @@ def single_presets(entry):
             controls = (a * attack, d, s, r * release, max(.10, min(.96, colour + brightness)),
                         max(.05, min(.95, motion + drift)))
             yield entry(f"{name} {flavor}", tone, controls, bank, textures.get(name, "none"),
-                        f"{detail}. {note}.", voicing, warmth, width)
+                        f"{detail}. {note}.", voicing, warmth, width, bell_models.get(name, "classic"))
 
 # Each group selects a playable starting sound plus five individually named companions.
 # The levels are chosen for the instruments' relative loudness and the role of each hand.
@@ -148,6 +166,26 @@ groups = [
         ("+ Brass Punch", "Amen Brass Stage"), ("+ Silk Pad", "Altar Silk Pad Clear"),
         ("+ Staccato Strings", "Pizzicato Chamber Violin Stage"), ("+ Wide Pipes", "Sanctuary Full Pipes Wide"),
         ("+ Amber Keys", "Amber Reed EP Clear")]),
+    ("Producer Glass Bell", "Night Run Glass Bell", .72, .24, False, [
+        ("+ Distant Pad", "Night Service Pad Soft"), ("+ Velvet Chime", "Velvet Hand Chime Soft"),
+        ("+ Wider Hook", "Gilded Bell Tree Wide"), ("+ Air Halo", "Blue Dawn Pad Wide"),
+        ("+ Pocket Strike", "808 Pocket Bell Stage")]),
+    ("808 Bell Keys", "808 Pocket Bell", .71, .21, False, [
+        ("+ Music Box", "Pocket Music Box Stage"), ("+ Dark Glass", "Night Run Glass Bell Soft"),
+        ("+ Short Tines", "Gospel Tine Bell Clear"), ("+ Bronze Accent", "Deep Bronze Tubular Bell Clear"),
+        ("+ Silver Attack", "Gilded Bell Tree Clear")]),
+    ("RnB Bell Keys", "Late Night RnB Bell", .72, .26, False, [
+        ("+ Velvet EP", "Sunday Gospel EP Soft"), ("+ Candlelight", "Candlelight Analog Pad Soft"),
+        ("+ Hand Chime", "Velvet Hand Chime Wide"), ("+ Velvet Upright", "Velvet Knight Upright Soft"),
+        ("+ Air Voices", "Evening Choir Ooh Soft")]),
+    ("Gospel Bell Keys", "Gospel Tine Bell", .69, .24, False, [
+        ("+ Prayer Pad", "Altar Silk Pad Stage"), ("+ Gospel Grand", "Gospel Concert Grand Soft"),
+        ("+ Full Pipes", "Sanctuary Full Pipes Soft"), ("+ Bowed Silk", "Bowed Silk Pad Bloom"),
+        ("+ Bright Chime", "Concert Tubular Chime Clear")]),
+    ("Cinematic Bells", "Cinema Impact Bell", .68, .29, False, [
+        ("+ Bronze Tube", "Deep Bronze Tubular Bell Stage"), ("+ Concert Chimes", "Concert Tubular Chime Soft"),
+        ("+ Tremolo Strings", "Chapel Tremolo Violins Wide"), ("+ Halo Swell", "Open Heaven Pad Bloom"),
+        ("+ Bell Tree", "Gilded Bell Tree Stage")]),
 ]
 
 def performances(names):

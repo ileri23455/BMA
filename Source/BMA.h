@@ -11,10 +11,11 @@ enum class SampleBank {
     none, wurli, pianet, electricGrand, ensemble, ocarina, pocketOcarina, recorder, flute, piccolo,
     clarinet, oboe, bassoon, trumpet, horn, trombone, harp, vibes, marimba, mbira, cello,
     violinSolo, violinSoloPizz, violinSoloTrem, violinSoloSpic, violinPizz, violinTrem, violinSpic,
-    celloPizz, celloTrem, celloSolo, celloSoloPizz, studioGrand, knight, yamahaUpright, pipeQuiet, pipeFull, glock, count
+    celloPizz, celloTrem, celloSolo, celloSoloPizz, studioGrand, knight, yamahaUpright, pipeQuiet, pipeFull, glock, tubularBright, tubularDeep, handChime, bellTree, count
 };
 enum class Texture { none, granular, choir, pulse, glass };
 enum class PadVoice { warm, velvet, air, organ, bowed, choir, glass, drift, fifth, octave, pulse, halo, satin, vowel, ember };
+enum class BellVoice { classic, crystal, clockwork, pocket, velour, tines, impact };
 struct Patch
 {
     const char* name;
@@ -26,6 +27,7 @@ struct Patch
     PadVoice padVoice = PadVoice::warm;
     float warmth = .35f;
     float width = .50f;
+    BellVoice bellVoice = BellVoice::classic;
 };
 
 inline constexpr Patch patches[] {
@@ -134,7 +136,7 @@ inline constexpr Patch patches[] {
 };
 constexpr int patchCount = static_cast<int>(std::size(patches));
 constexpr int legacyPatchCount = 500;
-static_assert(patchCount == 700);
+static_assert(patchCount == 750);
 
 juce::String layerID(int layer, const char* field);
 
