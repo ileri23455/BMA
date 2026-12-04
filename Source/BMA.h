@@ -8,9 +8,12 @@ constexpr int maxTranspose = 24;
 enum class Tone { piano, tine, reed, pad, strings, synth, organ, bass, bell, texture, wind, brass, pluck, count };
 enum class SampleBank {
     none, wurli, pianet, electricGrand, ensemble, ocarina, pocketOcarina, recorder, flute, piccolo,
-    clarinet, oboe, bassoon, trumpet, horn, trombone, harp, vibes, marimba, mbira, cello, count
+    clarinet, oboe, bassoon, trumpet, horn, trombone, harp, vibes, marimba, mbira, cello,
+    violinSolo, violinSoloPizz, violinSoloTrem, violinSoloSpic, violinPizz, violinTrem, violinSpic,
+    celloPizz, celloTrem, celloSolo, celloSoloPizz, studioGrand, count
 };
 enum class Texture { none, granular, choir, pulse, glass };
+enum class PadVoice { warm, velvet, air, organ, bowed, choir, glass, drift, fifth, octave, pulse, halo };
 struct Patch
 {
     const char* name;
@@ -19,6 +22,9 @@ struct Patch
     SampleBank bank = SampleBank::none;
     Texture texture = Texture::none;
     const char* description = "";
+    PadVoice padVoice = PadVoice::warm;
+    float warmth = .35f;
+    float width = .50f;
 };
 
 inline constexpr Patch patches[] {
@@ -29,13 +35,13 @@ inline constexpr Patch patches[] {
     { "Barking Tines", Tone::tine, .004f, 1.8f, .18f, .27f, .82f, .42f, SampleBank::none, Texture::none, "Edgier FM tines with extra transient bite when played hard." },
     { "Reed Electric", Tone::reed, .005f, 1.9f, .24f, .28f, .61f, .32f, SampleBank::wurli, Texture::none, "Sampled reed electric piano with a bright attack and several recorded dynamics." },
     { "Glass FM Keys", Tone::tine, .011f, 2.1f, .43f, .55f, .91f, .60f, SampleBank::none, Texture::none, "Glass-edged FM keyboard with a resonant body and stereo tremolo." },
-    { "Warm Analog", Tone::pad, .63f, 2.3f, .83f, 2.6f, .37f, .39f, SampleBank::none, Texture::none, "Soft, detuned analog-style pad with a slow attack." },
-    { "Juno Haze", Tone::pad, .49f, 1.7f, .79f, 2.1f, .62f, .65f, SampleBank::none, Texture::none, "Moving analog-style pad with gently pulsing width." },
-    { "Cloud Choir", Tone::pad, 1.20f, 2.6f, .81f, 3.5f, .28f, .47f, SampleBank::none, Texture::none, "Rounded analog wash with voiced upper harmonics and a long fade." },
-    { "Amber Swell", Tone::pad, 1.65f, 1.8f, .87f, 3.8f, .52f, .33f, SampleBank::none, Texture::none, "Warm, slow pad that swells into held chords." },
-    { "Midnight Air", Tone::pad, 1.13f, 2.1f, .68f, 3.4f, .21f, .74f, SampleBank::none, Texture::none, "Dark airy pad for subtle background layers." },
-    { "Halo Bloom", Tone::pad, .84f, 2.4f, .77f, 3.1f, .72f, .74f, SampleBank::none, Texture::none, "Open, bright stereo pad with a gradual bloom." },
-    { "Slow Orbit", Tone::pad, 1.80f, 3.2f, .79f, 4.1f, .51f, .88f, SampleBank::none, Texture::none, "Wide, slowly changing harmonic bed." },
+    { "Warm Analog", Tone::pad, .63f, 2.3f, .83f, 2.6f, .37f, .39f, SampleBank::none, Texture::none, "Soft, detuned analog-style pad with a slow attack.", PadVoice::warm, 0.53f, 0.59f },
+    { "Juno Haze", Tone::pad, .49f, 1.7f, .79f, 2.1f, .62f, .65f, SampleBank::none, Texture::none, "Moving analog-style pad with gently pulsing width.", PadVoice::velvet, 0.49f, 0.85f },
+    { "Cloud Choir", Tone::pad, 1.20f, 2.6f, .81f, 3.5f, .28f, .47f, SampleBank::none, Texture::none, "Rounded analog wash with voiced upper harmonics and a long fade.", PadVoice::choir, 0.66f, 0.72f },
+    { "Amber Swell", Tone::pad, 1.65f, 1.8f, .87f, 3.8f, .52f, .33f, SampleBank::none, Texture::none, "Warm, slow pad that swells into held chords.", PadVoice::octave, 0.64f, 0.70f },
+    { "Midnight Air", Tone::pad, 1.13f, 2.1f, .68f, 3.4f, .21f, .74f, SampleBank::none, Texture::none, "Dark airy pad for subtle background layers.", PadVoice::air, 0.76f, 0.80f },
+    { "Halo Bloom", Tone::pad, .84f, 2.4f, .77f, 3.1f, .72f, .74f, SampleBank::none, Texture::none, "Open, bright stereo pad with a gradual bloom.", PadVoice::halo, 0.49f, 0.83f },
+    { "Slow Orbit", Tone::pad, 1.80f, 3.2f, .79f, 4.1f, .51f, .88f, SampleBank::none, Texture::none, "Wide, slowly changing harmonic bed.", PadVoice::drift, 0.59f, 0.87f },
     { "Silk Ensemble", Tone::strings, .15f, .81f, .87f, 1.45f, .43f, .48f, SampleBank::ensemble, Texture::none, "Sampled violin section with a softened, lyrical onset." },
     { "Chamber Strings", Tone::strings, .06f, .67f, .81f, .91f, .72f, .35f, SampleBank::ensemble, Texture::none, "Recorded ensemble with a quicker entrance and shorter release." },
     { "Analog Strings", Tone::strings, .52f, 1.32f, .87f, 2.25f, .70f, .57f, SampleBank::none, Texture::none, "Synthetic detuned strings with a warm sustained sound." },
@@ -49,7 +55,7 @@ inline constexpr Patch patches[] {
     { "Celeste Air", Tone::bell, .010f, 1.9f, .08f, .88f, .34f, .18f, SampleBank::none, Texture::none, "Delicate pitched mallet-like tone with a short, airy release." },
     { "Cathedral Bells", Tone::bell, .006f, 4.1f, .13f, 2.45f, .97f, .90f, SampleBank::none, Texture::none, "Deep, long FM bells for cinematic accents." },
     { "Dream Mallets", Tone::bell, .009f, 1.55f, .12f, .71f, .25f, .27f, SampleBank::none, Texture::none, "Soft pitched strike with muted harmonics." },
-    { "Soft Prism", Tone::pad, 1.62f, 2.5f, .82f, 3.2f, .36f, .91f, SampleBank::none, Texture::none, "Airy, wide pad with a slow fade into the note." },
+    { "Soft Prism", Tone::pad, 1.62f, 2.5f, .82f, 3.2f, .36f, .91f, SampleBank::none, Texture::none, "Airy, wide pad with a slow fade into the note.", PadVoice::glass, 0.68f, 0.84f },
     { "Saw Motion", Tone::synth, .16f, .82f, .68f, .77f, .86f, .91f, SampleBank::none, Texture::none, "Detuned saw synth with slowly changing stereo width." },
     { "Plucked Electric", Tone::tine, .004f, 1.8f, .24f, .34f, .57f, .24f, SampleBank::pianet, Texture::none, "Sampled Pianet with a woody pluck and natural key dynamics." },
     { "Electric Grand", Tone::piano, .004f, 2.4f, .13f, .27f, .64f, .22f, SampleBank::electricGrand, Texture::none, "Recorded CP80 electric grand with a distinctive bright string attack." },
@@ -104,7 +110,7 @@ inline constexpr Patch patches[] {
     { "Short Circuit Pluck", Tone::synth, .002f, .18f, .04f, .29f, .83f, .48f, SampleBank::none, Texture::none, "A hard electronic pluck with a short, percussive decay." },
     { "Sweeping Poly", Tone::synth, .41f, 1.25f, .78f, .93f, .69f, .96f, SampleBank::none, Texture::none, "A rising detuned poly synth with tails between chords." },
     { "Soft Tape Pad", Tone::pad, 1.05f, 3.0f, .83f, 3.6f, .23f, .55f, SampleBank::none, Texture::none, "A dark, gently drifting pad for layering behind keys." },
-    { "Warm Poly Pad", Tone::pad, .47f, 2.1f, .87f, 2.6f, .56f, .27f, SampleBank::none, Texture::none, "Classic warm saw body with a restrained stereo spread." },
+    { "Warm Poly Pad", Tone::pad, .47f, 2.1f, .87f, 2.6f, .56f, .27f, SampleBank::none, Texture::none, "Classic warm saw body with a restrained stereo spread.", PadVoice::velvet, 0.69f, 0.66f },
     { "Sanctuary Swell", Tone::pad, 2.4f, 3.1f, .88f, 4.7f, .44f, .47f, SampleBank::none, Texture::none, "Very slow chord swells with a soft trailing tail." },
     { "Icefield Pad", Tone::pad, .98f, 2.73f, .77f, 4.5f, .87f, .79f, SampleBank::none, Texture::none, "Shimmering harmonics and wide motion in the upper register." },
     { "Midnight Granules", Tone::texture, 1.46f, 3.8f, .79f, 4.7f, .32f, .93f, SampleBank::none, Texture::granular, "Reverse violin grains over a dark pitched bed." },
@@ -121,10 +127,11 @@ inline constexpr Patch patches[] {
     { "Soft Drawbars", Tone::organ, .028f, .45f, .95f, .20f, .41f, .29f, SampleBank::none, Texture::none, "A round organ with slower stereo motion." },
     { "Bright Stereo Organ", Tone::organ, .008f, .29f, .94f, .18f, .86f, .88f, SampleBank::none, Texture::none, "Bright organ with faster stereo movement." },
     { "Intimate Grand", Tone::piano, .010f, 2.2f, .10f, .46f, .18f, .21f, SampleBank::none, Texture::none, "Recorded grand with a soft low-velocity focus." },
-    { "Stage Pop Grand", Tone::piano, .004f, 2.5f, .14f, .30f, .97f, .29f, SampleBank::none, Texture::none, "Brighter sampled grand for playing through a full arrangement." }
+    { "Stage Pop Grand", Tone::piano, .004f, 2.5f, .14f, .30f, .97f, .29f, SampleBank::none, Texture::none, "Brighter sampled grand for playing through a full arrangement." },
+#include "FactoryExpansion.inc"
 };
 constexpr int patchCount = static_cast<int>(std::size(patches));
-static_assert(patchCount == 100);
+static_assert(patchCount == 500);
 
 juce::String layerID(int layer, const char* field);
 
@@ -179,7 +186,17 @@ private:
     juce::MidiBuffer midiWindow, expressionMidi;
     std::atomic<int> panelModulation { -1 }, panelPitch { -1 };
     std::atomic<int> lastModulation { 0 }, lastPitch { 8192 };
+    void processEffects(float* left, float* right, int count);
     juce::Reverb room;
+    juce::AudioBuffer<float> chorusLine, delayLine;
+    juce::SmoothedValue<float> chorusAmount, echoAmount, warmthAmount, delayTime;
+    std::array<float, 2> roomColour {}, echoColour {};
+    int chorusHead = 0, delayHead = 0;
+    float chorusPhase = 0.f;
+    float warmthCoefficient = 0.f, echoCoefficient = 0.f;
+    std::atomic<float>* chorus = nullptr;
+    std::atomic<float>* echo = nullptr;
+    std::atomic<float>* warmth = nullptr;
     std::atomic<float>* master = nullptr;
     std::atomic<float>* space = nullptr;
     std::atomic<float>* size = nullptr;

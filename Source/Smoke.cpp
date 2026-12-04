@@ -1,8 +1,17 @@
 #include "BMA.h"
 #include <iostream>
+#include <string_view>
 
 namespace
 {
+int findPatch(std::string_view name)
+{
+    for (int i = 0; i < bma::patchCount; ++i)
+        if (bma::patches[i].name == name)
+            return i;
+    return -1;
+}
+
 constexpr int rate = 48000;
 constexpr int block = 256;
 
@@ -66,7 +75,10 @@ int main(int argc, char** argv)
     const float quietPeak = soft.getMagnitude(0, 0, rate);
     const float loudPeak = loud.getMagnitude(0, 0, rate);
     if (quietPeak < .002f || loudPeak <= quietPeak * 2.f || loudPeak >= 1.f)
+    {
+        std::cerr << "Piano dynamics: soft peak " << quietPeak << ", loud peak " << loudPeak << '\n';
         return 1;
+    }
 
     set(synth, bma::layerID(1, "on"), 1.f);
     const auto layered = play(synth, .9f, rate);
@@ -74,7 +86,10 @@ int main(int argc, char** argv)
     addedPad.makeCopyOf(layered);
     addedPad.addFrom(0, 0, loud, 0, 0, rate, -1.f);
     if (addedPad.getMagnitude(0, rate / 4, rate / 4) < .02f)
+    {
+        std::cerr << "Layered pad peak " << addedPad.getMagnitude(0, rate / 4, rate / 4) << '\n';
         return 2;
+    }
 
     synth.applyPerformance(3);
     const auto withSpace = play(synth, .8f, rate * 4);
@@ -193,21 +208,37 @@ int main(int argc, char** argv)
     synth.setPanelModulation(0);
     synth.setPanelPitch(8192);
 
+    const int soloViolin = findPatch("Solo Violin Arco Direct");
+    const int soloCello = findPatch("Solo Cello Arco Warm");
+    const int chapelPad = findPatch("Chapel Organ Pad Prayer");
+    if (juce::jmin(soloViolin, soloCello, chapelPad) < 0)
+        return 18;
+    synth.applyPerformance(15);
+    const auto prayer = play(synth, .66f, rate * 6);
+    if (prayer.getMagnitude(rate, rate) < .012f || prayer.getMagnitude(rate * 4, rate) < .002f)
+    {
+        std::cerr << "Worship pad sustain or release fell below the expected level.\n";
+        return 19;
+    }
+
     if (argc >= 2)
     {
         const auto mode = argc >= 3 ? juce::String(argv[2]) : juce::String();
         const bool textures = mode == "--textures";
         const bool voices = mode == "--voices";
-        const int excerpt = rate * (voices ? 5 : 8);
-        const std::vector<int> presets = voices ? std::vector<int> { 45, 49, 54, 60, 64, 70, 75 }
+        const bool worship = mode == "--worship";
+        const int excerpt = rate * (voices ? 5 : worship ? 12 : 8);
+        const std::vector<int> presets = worship ? std::vector<int> { 15, 16, soloViolin, soloCello, 18 }
+            : voices ? std::vector<int> { 45, 49, 54, 60, 64, 70, 75 }
             : textures ? std::vector<int> { 11, 12, 13, 14 } : std::vector<int> { 0, 8, 5, 9 };
         juce::AudioBuffer<float> demo(2, excerpt * static_cast<int>(std::size(presets)));
         juce::AudioBuffer<float> audio(2, block);
         const int notes[][5] { { 48, 55, 60, 64, 67 }, { 45, 52, 60, 64, 69 }, { 41, 53, 60, 65, 72 } };
         for (size_t take = 0; take < std::size(presets); ++take)
         {
-            synth.applyPerformance(voices ? 0 : presets[take]);
-            if (voices)
+            const bool soloString = worship && (take == 2 || take == 3);
+            synth.applyPerformance(voices || soloString ? 0 : presets[take]);
+            if (voices || soloString)
             {
                 synth.selectFactoryPatch(0, presets[take]);
                 set(synth, bma::layerID(0, "level"), .89f);
@@ -216,7 +247,20 @@ int main(int argc, char** argv)
             }
             synth.prepareToPlay(rate, block);
             juce::MidiBuffer song;
-            if (voices)
+            if (soloString)
+            {
+                constexpr int notesInPhrase[] { 0, 4, 7, 9, 7, 4, 2, 0 };
+                constexpr int starts[] { 0, 870, 1730, 3160, 4700, 5910, 6910, 8010 };
+                constexpr int lengths[] { 810, 790, 1310, 1400, 1120, 940, 1010, 2050 };
+                const auto fundamental = take == 2 ? 67 : 48;
+                for (int i = 0; i < 8; ++i)
+                {
+                    const auto note = fundamental + notesInPhrase[i];
+                    song.addEvent(juce::MidiMessage::noteOn(1, note, .60f + .07f * (i % 3)), starts[i] * rate / 1000);
+                    song.addEvent(juce::MidiMessage::noteOff(1, note), (starts[i] + lengths[i]) * rate / 1000);
+                }
+            }
+            else if (voices)
             {
                 const int phrase[] { 60, 64, 67, 69, 72, 71, 67, 64 };
                 const int starts[] { 0, 425, 785, 1200, 1710, 2050, 2430, 3030 };
@@ -227,18 +271,18 @@ int main(int argc, char** argv)
                     song.addEvent(juce::MidiMessage::noteOff(1, phrase[i]), (starts[i] + duration[i]) * rate / 1000);
                 }
             }
-            for (int chord = 0; !voices && chord < 3; ++chord)
+            for (int chord = 0; !voices && !soloString && chord < 3; ++chord)
             {
-                const int start = chord * rate * 2;
+                const int start = chord * rate * (worship ? 3 : 2);
                 for (int voice = 0; voice < 5; ++voice)
                 {
                     const int delay = textures ? 34 + 69 * voice : (voice < 2 ? 18 * voice : 90 + 53 * (voice - 2));
                     const int time = start + rate * delay / 1000;
                     const float velocity = .67f + .065f * voice - chord * .06f;
-                    song.addEvent(juce::MidiMessage::noteOn(1, notes[chord][voice], velocity), time);
-                    song.addEvent(juce::MidiMessage::noteOff(1, notes[chord][voice]), start + rate * 15 / 8);
+                    song.addEvent(juce::MidiMessage::noteOn(1, notes[chord][voice], worship ? velocity * .85f : velocity), time);
+                    song.addEvent(juce::MidiMessage::noteOff(1, notes[chord][voice]), start + rate * (worship ? 22 : 15) / 8);
                 }
-                if (!textures || take >= 2)
+                if ((!worship || take != 0) && (!textures || take >= 2))
                 {
                     constexpr int lead[][3] { { 72, 76, 79 }, { 74, 72, 76 }, { 72, 77, 81 } };
                     const int timings[] { 510, 900, 1320 };
@@ -265,7 +309,7 @@ int main(int argc, char** argv)
         if (!saveWave(demo, juce::File::getCurrentWorkingDirectory().getChildFile(argv[1])))
             return 9;
 
-        if (argc >= 3 && !textures && !voices && mode.isNotEmpty())
+        if (argc >= 3 && !textures && !voices && !worship && mode.isNotEmpty())
         {
             synth.applyPerformance(6);
             const std::unique_ptr<juce::AudioProcessorEditor> editor(synth.createEditor());

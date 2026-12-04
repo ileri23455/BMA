@@ -25,6 +25,8 @@ jobs:
           ./build/Release/BMA_Smoke.exe BMA-textures-demo.wav --textures
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Release/BMA_Smoke.exe BMA-voices-demo.wav --voices
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./build/Release/BMA_Smoke.exe BMA-worship-demo.wav --worship
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
@@ -33,10 +35,11 @@ jobs:
             BMA-stage-demo.wav
             BMA-textures-demo.wav
             BMA-voices-demo.wav
+            BMA-worship-demo.wav
       - name: Package native app and plugins
         shell: bash
         run: |
-          cp README.md SOUNDS.md Sounds/*-LICENSE.txt Licenses/BodoniModa-OFL.txt build/BMA_artefacts/Release/
+          cp README.md SOUNDS.md Sounds/*-LICENSE.txt Licenses/BarlowCondensed-OFL.txt build/BMA_artefacts/Release/
           cd build/BMA_artefacts/Release
           cmake -E tar cf "../../../BMA-${{ matrix.name }}.zip" --format=zip -- *
       - uses: actions/upload-artifact@v4

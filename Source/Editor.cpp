@@ -1,5 +1,5 @@
 #include "BMA.h"
-#include "Wordmark.h"
+#include "PanelAssets.h"
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 
 namespace bma
@@ -8,16 +8,16 @@ namespace
 {
 using namespace juce;
 using State = AudioProcessorValueTreeState;
-const Colour background { 0xff101617 };
-const Colour panel { 0xff1a2324 };
-const Colour edge { 0xff344345 };
-const Colour ink { 0xffedf5f2 };
-const Colour muted { 0xffa4b7b4 };
-const Colour mint { 0xff9af0ce };
+const Colour background { 0xff0a1419 };
+const Colour panel { 0xff172832 };
+const Colour edge { 0xff38525c };
+const Colour ink { 0xffeffaf9 };
+const Colour muted { 0xffb3c9cf };
+const Colour mint { 0xff87f1d0 };
 
 const char* familyName(Tone tone)
 {
-    constexpr const char* names[] { "Grand pianos", "Electric pianos", "Reed piano", "Analog pads",
+    constexpr const char* names[] { "Grand pianos", "Electric pianos", "Reed piano", "Worship pads",
                                     "Strings", "Synths", "Organ", "Bass", "Bells & mallets", "Textures", "Woodwinds", "Brass", "Plucked strings" };
     return names[static_cast<int>(tone)];
 }
@@ -31,7 +31,37 @@ Colour familyColour(Tone tone)
 
 Font font(float size, bool bold = false)
 {
-    return Font(FontOptions(size, bold ? Font::bold : Font::plain));
+    static const auto regular = Typeface::createSystemTypefaceFor(PanelAssets::BarlowCondensedRegular_ttf,
+                                                                  PanelAssets::BarlowCondensedRegular_ttfSize);
+    static const auto semibold = Typeface::createSystemTypefaceFor(PanelAssets::BarlowCondensedSemiBold_ttf,
+                                                                   PanelAssets::BarlowCondensedSemiBold_ttfSize);
+    return Font(FontOptions(bold ? semibold : regular).withHeight(size));
+}
+
+void drawWordmark(Graphics& g, Rectangle<float> bounds)
+{
+    static const auto face = Typeface::createSystemTypefaceFor(PanelAssets::BarlowCondensedExtraBoldItalic_ttf,
+                                                               PanelAssets::BarlowCondensedExtraBoldItalic_ttfSize);
+    const auto logoFont = Font(FontOptions(face).withHeight(bounds.getHeight()).withKerningFactor(.06f));
+    GlyphArrangement glyphs;
+    glyphs.addFittedText(logoFont, "BMA", bounds.getX(), bounds.getY(), bounds.getWidth(),
+                         bounds.getHeight(), Justification::centredLeft, 1);
+    Path outline;
+    glyphs.createPath(outline);
+    g.setColour(Colour(0xff06191f));
+    g.fillPath(outline, AffineTransform::translation(0.f, 1.5f));
+    g.setGradientFill(ColourGradient(Colour(0xfff0fcff), 0.f, bounds.getY() + 8,
+                                    Colour(0xff92d0ce), 0.f, bounds.getBottom() - 3, false));
+    g.fillPath(outline);
+    const auto right = glyphs.getBoundingBox(0, -1, false).getRight();
+    Path mark;
+    mark.startNewSubPath(right + 7.f, bounds.getY() + bounds.getHeight() * .76f);
+    mark.lineTo(right + 16.f, bounds.getY() + bounds.getHeight() * .30f);
+    mark.lineTo(right + 20.f, bounds.getY() + bounds.getHeight() * .30f);
+    mark.lineTo(right + 11.f, bounds.getY() + bounds.getHeight() * .76f);
+    mark.closeSubPath();
+    g.setColour(mint);
+    g.fillPath(mark);
 }
 
 void text(Graphics& g, const String& value, Rectangle<int> area, float size,
@@ -68,7 +98,63 @@ public:
     }
 
     Font getComboBoxFont(ComboBox& box) override { return font(box.getWidth() < 130 ? 12.f : 15.f, true); }
-    Font getTextButtonFont(TextButton&, int) override { return font(14.f, true); }
+    Font getTextButtonFont(TextButton& button, int) override
+    {
+        return font(button.getComponentID() == "layer-pad" ? 22.f : 15.f, true);
+    }
+
+    void drawButtonBackground(Graphics& g, Button& button, const Colour&, bool hovered, bool down) override
+    {
+        const auto bounds = button.getLocalBounds().toFloat();
+        if (button.getComponentID() == "sound-select")
+        {
+            g.setColour(hovered ? Colour(0xff245d63) : Colour(0xff143d45));
+            g.fillRoundedRectangle(bounds.reduced(1.f), 4.f);
+            g.setColour(Colour(0xff468183));
+            g.drawRoundedRectangle(bounds.reduced(1.f), 4.f, 1.f);
+            return;
+        }
+
+        const bool pad = button.getComponentID() == "layer-pad";
+        const bool lit = pad && button.getToggleState();
+        g.setColour(Colour(0xff080e13));
+        g.fillRoundedRectangle(bounds, pad ? 7.f : 5.f);
+        auto cap = bounds.reduced(2.f).translated(0.f, down ? 1.f : 0.f);
+        const auto top = lit ? Colour(0xff258478) : Colour(hovered ? 0xff526975 : 0xff3f535e);
+        const auto lower = lit ? Colour(0xff113c3a) : Colour(0xff14212b);
+        g.setGradientFill(ColourGradient(top, 0.f, cap.getY(), lower, 0.f, cap.getBottom(), false));
+        g.fillRoundedRectangle(cap, pad ? 5.f : 3.f);
+        g.setColour((lit ? mint : Colour(0xff9cb2bd)).withAlpha(.40f));
+        g.drawRoundedRectangle(cap, pad ? 5.f : 3.f, 1.f);
+        if (pad)
+        {
+            g.setColour(lit ? mint.withAlpha(.20f) : Colour(0xff364b55));
+            g.fillRoundedRectangle(bounds.getCentreX() - 13.f, cap.getY() + 4.f, 26.f, 5.f, 2.5f);
+            g.setColour(lit ? mint : Colour(0xff657783));
+            g.fillRoundedRectangle(bounds.getCentreX() - 9.f, cap.getY() + 5.f, 18.f, 3.f, 1.5f);
+        }
+    }
+
+    void drawButtonText(Graphics& g, TextButton& button, bool, bool down) override
+    {
+        auto bounds = button.getLocalBounds().reduced(5, 0);
+        const bool pad = button.getComponentID() == "layer-pad";
+        const bool sound = button.getComponentID() == "sound-select";
+        if (pad)
+            bounds.translate(0, 4);
+        if (down)
+            bounds.translate(0, 1);
+        g.setFont(getTextButtonFont(button, button.getHeight()));
+        g.setColour(ink.withAlpha(button.isEnabled() ? 1.f : .43f));
+        g.drawFittedText(button.getButtonText(), bounds, Justification::centred, sound ? 2 : 1, .77f);
+    }
+
+    Label* createSliderTextBox(Slider& slider) override
+    {
+        auto* label = LookAndFeel_V4::createSliderTextBox(slider);
+        label->setFont(font(14.f));
+        return label;
+    }
 
     void drawLinearSlider(Graphics& g, int x, int y, int width, int height, float position,
                           float, float, Slider::SliderStyle kind, Slider&) override
@@ -81,9 +167,12 @@ public:
             g.setColour(mint.withAlpha(.6f));
             g.fillRoundedRectangle(centre - 2.f, position, 4.f, jmax(0.f, y + height - position), 2.f);
             const Rectangle<float> cap { centre - 13.f, position - 7.f, 26.f, 14.f };
-            g.setColour(Colour(0xff3d5060));
+            g.setGradientFill(ColourGradient(Colour(0xffbdd3d9), 0.f, cap.getY(),
+                                            Colour(0xff557783), 0.f, cap.getBottom(), false));
             g.fillRoundedRectangle(cap, 3.f);
-            g.setColour(mint);
+            g.setColour(Colour(0xffd5eff2));
+            g.drawRoundedRectangle(cap, 3.f, 1.f);
+            g.setColour(Colour(0xff193940));
             g.drawHorizontalLine(roundToInt(position), cap.getX() + 4.f, cap.getRight() - 4.f);
             return;
         }
@@ -103,6 +192,16 @@ public:
         const auto radius = (jmin(width, height) - 12) * .5f;
         const Point<float> centre { x + width * .5f, y + height * .5f };
         const auto angle = start + (end - start) * value;
+        g.setColour(Colour(0xff0a121a));
+        g.fillEllipse(Rectangle<float>(radius * 1.96f, radius * 1.96f).withCentre(centre.translated(0.f, 2.f)));
+        for (int tick = 0; tick <= 20; ++tick)
+        {
+            const auto theta = start + (end - start) * tick / 20.f;
+            const auto line = Line<float>(centre.getPointOnCircumference(radius + 2.f, theta),
+                                          centre.getPointOnCircumference(radius + 5.f, theta));
+            g.setColour((theta < angle ? mint : muted).withAlpha(.70f));
+            g.drawLine(line, 1.f);
+        }
         Path track;
         track.addCentredArc(centre.x, centre.y, radius, radius, 0.f, start, end, true);
         g.setColour(Colour(0xff39485c));
@@ -116,6 +215,10 @@ public:
         g.setGradientFill(ColourGradient(Colour(0xff3b4c60), dial.getCentreX(), dial.getY(),
                                         Colour(0xff111825), dial.getCentreX(), dial.getBottom(), false));
         g.fillEllipse(dial);
+        g.setColour(Colour(0xff536c7c));
+        g.drawEllipse(dial.reduced(.5f), 1.f);
+        g.setColour(Colour(0xff121b24));
+        g.drawEllipse(dial.reduced(radius * .13f), 1.f);
         auto tick = Line<float>(centre.getPointOnCircumference(radius * .46f, angle),
                                 centre.getPointOnCircumference(radius * .74f, angle));
         g.setColour(ink);
@@ -134,23 +237,18 @@ void setupSlider(Slider& control, const String& name)
 class LayerCard final : public Component
 {
 public:
-    LayerCard(Processor& instrument, int index) : owner(instrument), layer(index)
+    LayerCard(Processor& instrument, int index, std::function<void()> browse) : owner(instrument), layer(index)
     {
+        enabled.setComponentID("layer-pad");
         enabled.setClickingTogglesState(true);
         enabled.setTitle("Toggle layer " + String(layer + 1));
         enabled.setTooltip("Layer " + String(layer + 1) + ", keyboard shortcut " + String(layer + 1));
         enabled.onStateChange = [this] { update(); };
         addAndMakeVisible(enabled);
 
-        sound.setTitle("Layer " + String(layer + 1) + " sound");
-        for (int group = 0; group < static_cast<int>(Tone::count); ++group)
-        {
-            const auto family = static_cast<Tone>(group);
-            sound.addSectionHeading(familyName(family));
-            for (int i = 0; i < patchCount; ++i)
-                if (patches[i].tone == family)
-                    sound.addItem(patches[i].name, i + 1);
-        }
+        sound.setComponentID("sound-select");
+        sound.setTitle("Choose the sound for layer " + String(layer + 1));
+        sound.onClick = std::move(browse);
         addAndMakeVisible(sound);
 
         setupSlider(level, "Layer " + String(layer + 1) + " level");
@@ -173,14 +271,6 @@ public:
 
         const auto id = [this](const char* field) { return layerID(layer, field); };
         enableAttachment = std::make_unique<State::ButtonAttachment>(owner.parameters, id("on"), enabled);
-        patchAttachment = std::make_unique<ParameterAttachment>(*owner.parameters.getParameter(id("patch")),
-            [this](float value) { sound.setSelectedId(roundToInt(value) + 1, dontSendNotification); });
-        sound.onChange = [this]
-        {
-            if (const int chosen = sound.getSelectedId(); chosen != 0)
-                patchAttachment->setValueAsCompleteGesture(static_cast<float>(chosen - 1));
-        };
-        patchAttachment->sendInitialUpdate();
         levelAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("level"), level);
         panAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("pan"), pan);
         toneAttachment = std::make_unique<State::SliderAttachment>(owner.parameters, id("tone"), tone);
@@ -190,12 +280,11 @@ public:
     }
 
     void toggle() { enabled.triggerClick(); }
+    int selectedPatch() const noexcept { return lastPatch; }
 
     void update()
     {
         const auto file = owner.sampleName(layer);
-        sound.setEnabled(file.isEmpty());
-        sound.setVisible(file.isEmpty());
         if (importedName == file && lastPatch == (patchParameter != nullptr ? roundToInt(patchParameter->load()) : -1)
             && lastState == enabled.getToggleState())
             return;
@@ -205,6 +294,7 @@ public:
         lastState = enabled.getToggleState();
         enabled.setButtonText(String(layer + 1));
         const auto& current = patches[jmax(0, lastPatch)];
+        sound.setButtonText(importedName.isEmpty() ? String(current.name).replace(" Pad ", " Pad\n") : importedName);
         sound.setTooltip(importedName.isEmpty() ? String(current.name) + "\n" + current.description : importedName);
         repaint();
     }
@@ -215,41 +305,44 @@ public:
         const auto active = enabled.getToggleState();
         const auto family = patches[jmax(0, lastPatch)].tone;
         const auto accent = importedName.isNotEmpty() ? Colours::lightblue : familyColour(family);
-        auto strip = bounds.withTrimmedBottom(52).toFloat().reduced(.5f);
-        g.setColour(active ? Colour(0xff263549) : Colour(0xff1a2535));
-        g.fillRoundedRectangle(strip, 6.f);
-        g.setColour(active ? accent.withAlpha(.58f) : Colour(0xff344457));
-        g.drawRoundedRectangle(strip, 6.f, 1.f);
-        g.setColour(accent.withAlpha(active ? .87f : .45f));
-        g.fillRoundedRectangle(9.f, 12.f, 5.f, 14.f, 2.f);
-        text(g, importedName.isEmpty() ? String(familyName(family)) : "User sample",
-             { 19, 7, getWidth() - 25, 24 }, 11.f, ink, true);
-        if (importedName.isNotEmpty())
-            text(g, importedName, { 8, 36, getWidth() - 16, 29 }, 12.f, ink, true);
+        auto strip = bounds.withTrimmedBottom(64).toFloat().reduced(.6f);
+        g.setGradientFill(ColourGradient(active ? Colour(0xff164450) : Colour(0xff102934), 0.f, strip.getY(),
+                                        active ? Colour(0xff10313a) : Colour(0xff0b1c25), 0.f, strip.getBottom(), false));
+        g.fillRoundedRectangle(strip, 4.f);
+        g.setColour(active ? Colour(0xff509e9c) : Colour(0xff2e535b));
+        g.drawRoundedRectangle(strip, 4.f, 1.f);
+        g.setColour(accent.withAlpha(active ? .98f : .52f));
+        g.fillRoundedRectangle(8.f, 13.f, 7.f, 7.f, 3.5f);
+        text(g, importedName.isEmpty() ? String(familyName(family)) : "USER SAMPLE",
+             { 20, 6, getWidth() - 25, 23 }, 13.f, active ? ink : muted, true);
 
-        const int base = getHeight() - 177;
-        text(g, "LEVEL", { 0, 76, getWidth(), 18 }, 11.f, muted, true, Justification::centred);
-        text(g, "Pan", { 7, base, 24, 21 }, 11.f, muted);
-        text(g, "Tone", { 7, base + 26, 26, 21 }, 11.f, muted);
-        text(g, "Oct", { 7, base + 52, 24, 21 }, 11.f, muted);
+        const int base = getHeight() - 191;
+        text(g, "LEVEL", { 0, 81, getWidth(), 20 }, 13.f, muted, true, Justification::centred);
+        text(g, "PAN", { 8, base, 24, 21 }, 11.f, muted, true);
+        text(g, "TONE", { 8, base + 27, 26, 21 }, 11.f, muted, true);
+        text(g, "OCT", { 8, base + 54, 24, 21 }, 11.f, muted, true);
 
         const auto laneX = getWidth() * .5f - 18.f;
-        g.setColour(Colour(0xff5d7087));
-        const int laneHeight = base - 153;
+        g.setColour(Colour(0xff54848c));
+        const int laneHeight = base - 155;
         for (int tick = 0; tick <= 8; ++tick)
-            g.drawHorizontalLine(111 + laneHeight * tick / 8, laneX - (tick % 2 == 0 ? 8.f : 4.f), laneX);
+        {
+            const auto y = 116 + laneHeight * tick / 8;
+            g.drawHorizontalLine(y, laneX - (tick % 2 == 0 ? 8.f : 4.f), laneX);
+            g.drawHorizontalLine(y, getWidth() - laneX, getWidth() - laneX + (tick % 2 == 0 ? 8.f : 4.f));
+        }
     }
 
     void resized() override
     {
-        const int base = getHeight() - 177;
-        sound.setBounds(7, 36, getWidth() - 14, 29);
-        level.setBounds(getWidth() / 2 - 23, 100, 46, base - 108);
-        pan.setBounds(31, base, getWidth() - 37, 21);
-        tone.setBounds(33, base + 26, getWidth() - 39, 21);
-        octave.setBounds(31, base + 52, getWidth() - 37, 21);
-        sample.setBounds(7, getHeight() - 91, getWidth() - 14, 27);
-        enabled.setBounds(4, getHeight() - 41, getWidth() - 8, 37);
+        const int base = getHeight() - 191;
+        sound.setBounds(6, 32, getWidth() - 12, 42);
+        level.setBounds(getWidth() / 2 - 23, 105, 46, jmax(35, base - 117));
+        pan.setBounds(30, base, getWidth() - 36, 21);
+        tone.setBounds(33, base + 27, getWidth() - 39, 21);
+        octave.setBounds(30, base + 54, getWidth() - 36, 21);
+        sample.setBounds(7, getHeight() - 105, getWidth() - 14, 29);
+        enabled.setBounds(5, getHeight() - 50, getWidth() - 10, 43);
     }
 
 private:
@@ -294,7 +387,7 @@ private:
     Processor& owner;
     int layer;
     TextButton enabled, sample { "Sample..." };
-    ComboBox sound;
+    TextButton sound;
     Slider level, pan, tone, octave;
     std::atomic<float>* patchParameter = nullptr;
     int lastPatch = -1;
@@ -302,18 +395,25 @@ private:
     String importedName;
     std::unique_ptr<FileChooser> chooser;
     std::unique_ptr<State::ButtonAttachment> enableAttachment;
-    std::unique_ptr<ParameterAttachment> patchAttachment;
     std::unique_ptr<State::SliderAttachment> levelAttachment, panAttachment, toneAttachment, octaveAttachment;
 };
 
 class SoundBrowser final : public Component, private ListBoxModel
 {
 public:
-    explicit SoundBrowser(Processor& instrument) : owner(instrument), results("Factory sounds")
+    SoundBrowser(Processor& instrument, int targetLayer, int selectedPatch, Tone initialFamily) : owner(instrument), results("Factory sounds")
     {
         setLookAndFeel(&style);
         setOpaque(true);
-        search.setTextToShowWhenEmpty("Search sounds, e.g. ocarina, flute, or FM", muted);
+        search.setFont(font(16.f));
+        search.setTextToShowWhenEmpty("Search violin, cello, velvet pad, ocarina...", muted);
+        category.addItem("All families", 1);
+        for (int group = 0; group < static_cast<int>(Tone::count); ++group)
+            category.addItem(familyName(static_cast<Tone>(group)), group + 2);
+        category.setSelectedId(initialFamily == Tone::count ? 1 : static_cast<int>(initialFamily) + 2, dontSendNotification);
+        category.setTitle("Filter by sound family");
+        category.onChange = [this] { updateResults(); };
+        addAndMakeVisible(category);
         search.setTitle("Search factory sounds");
         search.onTextChange = [this] { updateResults(); };
         addAndMakeVisible(search);
@@ -325,7 +425,7 @@ public:
 
         for (int i = 0; i < layerCount; ++i)
             layer.addItem("Layer " + String(i + 1), i + 1);
-        layer.setSelectedId(1, dontSendNotification);
+        layer.setSelectedId(targetLayer + 1, dontSendNotification);
         layer.setTitle("Destination layer");
         addAndMakeVisible(layer);
         addAndMakeVisible(load);
@@ -340,6 +440,11 @@ public:
         };
         updateResults();
         setSize(770, 492);
+        if (const auto row = matches.indexOf(selectedPatch); row >= 0)
+        {
+            results.selectRow(row);
+            results.scrollToEnsureRowIsOnscreen(row);
+        }
     }
 
     ~SoundBrowser() override
@@ -350,7 +455,8 @@ public:
 
     void resized() override
     {
-        search.setBounds(24, 76, 378, 38);
+        search.setBounds(24, 76, 236, 38);
+        category.setBounds(269, 76, 133, 38);
         results.setBounds(24, 128, 378, getHeight() - 150);
         layer.setBounds(427, getHeight() - 65, 122, 39);
         load.setBounds(560, getHeight() - 65, 186, 39);
@@ -415,12 +521,16 @@ private:
     void updateResults()
     {
         matches.clear();
-        const auto query = search.getText().trim();
+        const auto keywords = StringArray::fromTokens(search.getText().trim(), " ", "");
+        const int family = category.getSelectedId() - 2;
         for (int i = 0; i < patchCount; ++i)
         {
             const auto& patch = patches[i];
             const auto searchable = String(patch.name) + " " + familyName(patch.tone) + " " + patch.description;
-            if (query.isEmpty() || searchable.containsIgnoreCase(query))
+            if (family >= 0 && static_cast<int>(patch.tone) != family)
+                continue;
+            if (std::all_of(keywords.begin(), keywords.end(),
+                            [&](const auto& keyword) { return searchable.containsIgnoreCase(keyword); }))
                 matches.add(i);
         }
 
@@ -436,7 +546,7 @@ private:
     TextEditor search;
     Array<int> matches;
     ListBox results;
-    ComboBox layer;
+    ComboBox layer, category;
     TextButton load { "Load and enable" };
 };
 
@@ -506,9 +616,15 @@ public:
         addAndMakeVisible(transposeUp);
         transposeControl->sendInitialUpdate();
 
-        sounds.setTooltip("Search the 100 factory sounds");
+        sounds.setTooltip("Search all " + String(patchCount) + " factory sounds");
         sounds.onClick = [this] { showSoundBrowser(); };
         addAndMakeVisible(sounds);
+        padSounds.setTooltip("Browse worship pads for layer 2");
+        padSounds.onClick = [this] { showSoundBrowser(1, Tone::pad); };
+        addAndMakeVisible(padSounds);
+        stringSounds.setTooltip("Browse violin, cello, and ensemble sounds for layer 3");
+        stringSounds.onClick = [this] { showSoundBrowser(2, Tone::strings); };
+        addAndMakeVisible(stringSounds);
 
         modDown.setTitle("Decrease modulation");
         modUp.setTitle("Increase modulation");
@@ -549,21 +665,31 @@ public:
         setupSlider(output, "Output");
         setupSlider(reverb, "Reverb mix");
         setupSlider(roomSize, "Reverb size");
-        for (auto* control : { &output, &reverb, &roomSize })
+        setupSlider(chorus, "Stereo chorus mix");
+        setupSlider(echo, "Tempo-synced stereo delay mix");
+        setupSlider(warmth, "Output warmth");
+        for (auto* control : { &output, &reverb, &roomSize, &chorus, &echo, &warmth })
         {
             control->setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
-            control->setTextBoxStyle(Slider::TextBoxBelow, false, 52, 22);
+            control->setTextBoxStyle(Slider::TextBoxBelow, false, 50, 20);
+            addAndMakeVisible(*control);
         }
-        addAndMakeVisible(output);
-        addAndMakeVisible(reverb);
-        addAndMakeVisible(roomSize);
         outputControl = std::make_unique<State::SliderAttachment>(owner.parameters, "master", output);
         reverbControl = std::make_unique<State::SliderAttachment>(owner.parameters, "space", reverb);
         roomControl = std::make_unique<State::SliderAttachment>(owner.parameters, "size", roomSize);
+        chorusControl = std::make_unique<State::SliderAttachment>(owner.parameters, "chorus", chorus);
+        echoControl = std::make_unique<State::SliderAttachment>(owner.parameters, "echo", echo);
+        warmthControl = std::make_unique<State::SliderAttachment>(owner.parameters, "warmth", warmth);
+        for (auto* control : { &output, &reverb, &roomSize, &chorus, &echo, &warmth })
+        {
+            control->textFromValueFunction = [](double value) { return String(roundToInt(value * 100.0)) + "%"; };
+            control->valueFromTextFunction = [](const String& value) { return value.getDoubleValue() / 100.0; };
+            control->updateText();
+        }
 
         for (int i = 0; i < layerCount; ++i)
         {
-            cards[i] = std::make_unique<LayerCard>(owner, i);
+            cards[i] = std::make_unique<LayerCard>(owner, i, [this, i] { showSoundBrowser(i); });
             addAndMakeVisible(*cards[i]);
             cards[i]->addKeyListener(this);
         }
@@ -580,7 +706,7 @@ public:
         keys.addKeyListener(this);
         addAndMakeVisible(keys);
         setResizable(true, true);
-        setResizeLimits(1080, 680, 1600, 1000);
+        setResizeLimits(1100, 680, 1600, 1000);
         setSize(1280, 756);
         startTimerHz(24);
     }
@@ -601,26 +727,29 @@ public:
 
     void resized() override
     {
-        const int right = getWidth() - 24;
-        files.setBounds(right - 76, 26, 76, 36);
-        const auto presetRight = right - (audioSettings.isVisible() ? 214 : 86);
-        performance.setBounds(presetRight - 209, 26, 209, 36);
-        audioSettings.setBounds(right - 204, 26, 118, 36);
-        transposePanel = { 192, 15, 119, 52 };
-        modPanel = { 320, 15, 102, 52 };
-        pitchPanel = { 431, 15, 110, 52 };
+        const int right = getWidth() - 28;
+        files.setBounds(right - 58, 24, 58, 34);
+        audioSettings.setBounds(right - 175, 24, 108, 34);
+        padSounds.setBounds(508, 24, 105, 34);
+        stringSounds.setBounds(621, 24, 74, 34);
+        transposePanel = { 176, 14, 101, 54 };
+        modPanel = { 285, 14, 91, 54 };
+        pitchPanel = { 384, 14, 101, 54 };
         layoutControlPanel(transposePanel, transposeDown, transposeValue, transposeUp);
         layoutControlPanel(modPanel, modDown, modValue, modUp);
         layoutControlPanel(pitchPanel, pitchDown, pitchValue, pitchUp);
-        sounds.setBounds(550, 26, 72, 36);
-        const int top = 110;
-        const int bottom = getHeight() - 121;
+
+        const int top = 96;
+        const int bottom = getHeight() - 119;
         const int bankHeight = bottom - top;
-        effectsArea = { 24, top, 122, bankHeight - 52 };
-        masterArea = { right - 132, top, 132, bankHeight - 52 };
-        const auto desk = Rectangle<int>::leftTopRightBottom(effectsArea.getRight() + 12, top,
-                                                            masterArea.getX() - 12, bottom);
-        constexpr int gap = 5;
+        effectsArea = { 24, top, 159, bankHeight };
+        masterArea = { right - 148, top, 148, bankHeight };
+        displayArea = Rectangle<int>::leftTopRightBottom(effectsArea.getRight() + 10, top,
+                                                          masterArea.getX() - 10, bottom);
+        auto desk = displayArea.reduced(11, 0).withTrimmedTop(58).withTrimmedBottom(6);
+        sounds.setBounds(desk.getRight() - 101, top + 13, 101, 32);
+        performance.setBounds(desk.getRight() - 334, top + 13, 224, 32);
+        constexpr int gap = 4;
         const auto width = desk.getWidth() - gap * (layerCount - 1);
         for (int i = 0; i < layerCount; ++i)
         {
@@ -628,53 +757,88 @@ public:
             cards[i]->setBounds(left, desk.getY(), width * (i + 1) / layerCount - width * i / layerCount, desk.getHeight());
         }
 
-        reverb.setBounds(effectsArea.withTrimmedTop(67).withHeight(100).reduced(12, 0));
-        roomSize.setBounds(effectsArea.withTrimmedTop(207).withHeight(100).reduced(12, 0));
-        output.setBounds(masterArea.withTrimmedTop(67).withHeight(100).reduced(12, 0));
-        scopeArea = masterArea.withTrimmedTop(215).withHeight(48).reduced(12, 0);
-        meterArea = masterArea.withTrimmedTop(303).withHeight(34).withTrimmedLeft(27).withTrimmedRight(13);
-        keys.setBounds(24, getHeight() - 96, getWidth() - 48, 71);
-        keys.setKeyWidth(static_cast<float>(getWidth() - 48) / 29.0f);
+        auto effectKnobs = effectsArea.reduced(7, 0).withTrimmedTop(43);
+        const auto cellWidth = effectKnobs.getWidth() / 2;
+        const int row = jlimit(105, 156, (effectKnobs.getHeight() - 47) / 3);
+        reverb.setBounds(effectKnobs.getX(), effectKnobs.getY() + 21, cellWidth, row - 23);
+        roomSize.setBounds(reverb.getBounds().translated(cellWidth, 0));
+        chorus.setBounds(reverb.getBounds().translated(0, row));
+        echo.setBounds(roomSize.getBounds().translated(0, row));
+        warmth.setBounds(effectKnobs.getX() + 22, effectKnobs.getY() + 2 * row + 21, effectKnobs.getWidth() - 44, row - 23);
+
+        output.setBounds(masterArea.withTrimmedTop(53).withHeight(jmin(153, bankHeight - 263)).reduced(15, 0));
+        scopeArea = masterArea.withTrimmedTop(jmin(265, bankHeight - 213)).withHeight(61).reduced(12, 0);
+        meterArea = masterArea.withTrimmedTop(jmin(363, bankHeight - 106)).withHeight(36).withTrimmedLeft(27).withTrimmedRight(13);
+        midiIndicator = { masterArea.getX() + 16, bottom - 41, masterArea.getWidth() - 32, 29 };
+        keys.setBounds(26, getHeight() - 98, getWidth() - 52, 72);
+        keys.setKeyWidth(static_cast<float>(getWidth() - 52) / 29.0f);
     }
 
     void paint(Graphics& g) override
     {
         const auto area = getLocalBounds().toFloat();
-        g.setGradientFill(ColourGradient(Colour(0xff293a50), area.getCentreX(), 0.f,
-                                        Colour(0xff0a131e), area.getCentreX(), area.getBottom(), false));
-        g.fillRect(area);
+        g.fillAll(Colour(0xff080f18));
+        auto face = area.reduced(7.f);
+        g.setGradientFill(ColourGradient(Colour(0xff8a9ba8), 0.f, face.getY(),
+                                        Colour(0xff2f4453), 0.f, face.getBottom(), false));
+        g.fillRoundedRectangle(face, 12.f);
+        g.setColour(Colour(0xffaab9c5));
+        g.drawRoundedRectangle(face.reduced(.6f), 12.f, 1.f);
+        g.setColour(Colours::white.withAlpha(.028f));
+        for (int y = 88; y < getHeight() - 112; y += 3)
+            g.drawHorizontalLine(y, 11.f, face.getRight() - 4.f);
 
-        g.setColour(Colour(0xffa4bad0).withAlpha(.032f));
-        for (int diagonal = -getHeight(); diagonal < getWidth(); diagonal += 12)
-            g.drawLine(static_cast<float>(diagonal), 0.f, static_cast<float>(diagonal + getHeight()),
-                       static_cast<float>(getHeight()), 1.f);
-
-        g.setColour(Colour(0xff151f2c));
-        g.fillRect(0, 0, getWidth(), 79);
-        g.setColour(Colour(0xff35495e));
-        g.drawHorizontalLine(79, 0.f, area.getRight());
-        g.setColour(Colour(0xffd5af75).withAlpha(.42f));
-        g.drawHorizontalLine(79, 24.f, 166.f);
-        drawWordmark(g, { 24.f, 18.f, 151.f, 49.f });
+        const auto top = area.reduced(13.f).withHeight(65.f);
+        g.setGradientFill(ColourGradient(Colour(0xff243645), 0.f, top.getY(),
+                                        Colour(0xff101d29), 0.f, top.getBottom(), false));
+        g.fillRoundedRectangle(top, 7.f);
+        g.setColour(Colour(0xff91a5b2));
+        g.drawRoundedRectangle(top, 7.f, 1.f);
+        drawWordmark(g, { 28.f, 13.f, 135.f, 60.f });
         drawControlPanel(g, transposePanel, "TRANSPOSE");
-        drawControlPanel(g, modPanel, "MOD");
+        drawControlPanel(g, modPanel, "MODULATION");
         drawControlPanel(g, pitchPanel, "PITCH BEND");
-        text(g, "LAYER MIXER", { 158, 83, 128, 22 }, 13.f, ink, true);
-        text(g, "1-8   Toggle layers", { 287, 83, 180, 22 }, 12.f, muted);
+
+        auto bezel = displayArea.toFloat();
+        g.setColour(Colour(0xff0a1822));
+        g.fillRoundedRectangle(bezel, 9.f);
+        g.setColour(Colour(0xff151e28));
+        g.drawRoundedRectangle(bezel.reduced(1.f), 9.f, 2.f);
+        g.setColour(Colour(0xff516773));
+        g.drawRoundedRectangle(bezel.reduced(4.f), 7.f, 1.f);
+        auto glass = bezel.reduced(8.f).withTrimmedBottom(57.f);
+        g.setGradientFill(ColourGradient(Colour(0xff163540), 0.f, glass.getY(),
+                                        Colour(0xff0b222a), 0.f, glass.getBottom(), false));
+        g.fillRoundedRectangle(glass, 5.f);
+        g.setColour(Colour(0xff547681));
+        g.drawRoundedRectangle(glass, 5.f, 1.f);
+        text(g, "LAYER MIXER", displayArea.withTrimmedLeft(18).withTrimmedTop(10).withWidth(152).withHeight(23),
+             20.f, ink, true);
+        text(g, String(patchCount) + " FACTORY PRESETS",
+             displayArea.withTrimmedLeft(18).withTrimmedTop(34).withWidth(152).withHeight(16), 12.f, mint, true);
+
+        drawModule(g, effectsArea, "STEREO EFFECTS");
+        drawModule(g, masterArea, "MASTER OUTPUT");
+        const auto labelKnob = [&](const Slider& knob, const char* name)
+        {
+            text(g, name, knob.getBounds().translated(0, -20).withHeight(20), 13.f, muted, true, Justification::centred);
+        };
+        labelKnob(reverb, "REVERB");
+        labelKnob(roomSize, "ROOM SIZE");
+        labelKnob(chorus, "CHORUS");
+        labelKnob(echo, "DELAY");
+        labelKnob(warmth, "WARMTH");
+        text(g, "WAVEFORM", scopeArea.translated(0, -23).withHeight(20), 13.f, muted, true, Justification::centred);
+        text(g, "LEVEL  dBFS", meterArea.translated(-7, -25).withHeight(21), 13.f, muted, true, Justification::centred);
+        g.setColour(Colour(0xff101c27));
+        g.fillRoundedRectangle(midiIndicator.toFloat(), 4.f);
         g.setColour(midiGlow > 0 ? mint : edge);
-        g.fillEllipse(getWidth() - 83.f, 90.f, 8.f, 8.f);
-        text(g, "MIDI", { getWidth() - 68, 83, 44, 22 }, 12.f, midiGlow > 0 ? mint : muted, true);
+        g.fillEllipse(midiIndicator.getX() + 12.f, midiIndicator.getCentreY() - 3.5f, 7.f, 7.f);
+        text(g, "MIDI INPUT", midiIndicator.withTrimmedLeft(28), 13.f, midiGlow > 0 ? mint : muted, true);
 
-        drawModule(g, effectsArea, "REVERB");
-        drawModule(g, masterArea, "MASTER");
-        for (const auto& module : { std::pair<Rectangle<int>, const char*> { effectsArea, "MIX" },
-                                    { masterArea, "OUTPUT" } })
-            text(g, module.second, module.first.withTrimmedTop(43).withHeight(22), 11.f, muted,
-                 true, Justification::centred);
-        text(g, "SIZE", effectsArea.withTrimmedTop(182).withHeight(22), 11.f, muted, true, Justification::centred);
-        text(g, "WAVEFORM", masterArea.withTrimmedTop(188).withHeight(22), 11.f, muted, true, Justification::centred);
-        text(g, "LEVEL  dBFS", masterArea.withTrimmedTop(275).withHeight(22), 11.f, muted, true, Justification::centred);
-
+        g.setColour(Colour(0xff0c1924));
+        g.fillRoundedRectangle(keys.getBounds().toFloat().expanded(5.f), 4.f);
+        text(g, String::fromUTF8("\xc2\xa9 boazysax music"), { 27, getHeight() - 22, 185, 16 }, 11.f, ink);
         drawScope(g);
         for (int channel = 0; channel < 2; ++channel)
         {
@@ -689,7 +853,7 @@ public:
     }
 
 private:
-    void showSoundBrowser()
+    void showSoundBrowser(int layer = 0, Tone family = Tone::count)
     {
         if (browserDialog != nullptr)
         {
@@ -701,7 +865,7 @@ private:
         options.dialogTitle = "BMA Sound Library";
         options.dialogBackgroundColour = Colour(0xff182537);
         options.componentToCentreAround = this;
-        options.content.setOwned(new SoundBrowser(owner));
+        options.content.setOwned(new SoundBrowser(owner, layer, cards[layer]->selectedPatch(), family));
         options.escapeKeyTriggersCloseButton = true;
         options.useNativeTitleBar = true;
         options.resizable = false;
@@ -739,7 +903,8 @@ private:
 
     void drawModule(Graphics& g, Rectangle<int> area, const char* title)
     {
-        g.setColour(Colour(0xff1b2737));
+        g.setGradientFill(ColourGradient(Colour(0xff253845), 0.f, static_cast<float>(area.getY()),
+                                        Colour(0xff101d28), 0.f, static_cast<float>(area.getBottom()), false));
         g.fillRoundedRectangle(area.toFloat(), 9.f);
         g.setColour(Colour(0xff425167));
         g.drawRoundedRectangle(area.toFloat().reduced(.5f), 9.f, 1.f);
@@ -844,7 +1009,6 @@ private:
 
         refreshExpression();
         repaint(masterArea);
-        repaint(getWidth() - 90, 83, 70, 22);
         for (auto& card : cards)
             card->update();
     }
@@ -855,7 +1019,9 @@ private:
     ComboBox performance;
     TextButton files { "File" };
     TextButton audioSettings { "Audio / MIDI" };
-    TextButton sounds { "Sounds" };
+    TextButton sounds { "Sound Library" };
+    TextButton padSounds { "Worship Pads" };
+    TextButton stringSounds { "Strings" };
     SafePointer<DialogWindow> browserDialog;
     TextButton modDown { "-" }, modValue { "0" }, modUp { "+" };
     TextButton pitchDown { "-" }, pitchUp { "+" };
@@ -864,11 +1030,12 @@ private:
     TextButton transposeDown { "-" }, transposeValue { "0" }, transposeUp { "+" };
     std::unique_ptr<ParameterAttachment> transposeControl;
     std::unique_ptr<FileChooser> chooser;
-    Slider output, reverb, roomSize;
-    std::unique_ptr<State::SliderAttachment> outputControl, reverbControl, roomControl;
+    Slider output, reverb, roomSize, chorus, echo, warmth;
+    std::unique_ptr<State::SliderAttachment> outputControl, reverbControl, roomControl, chorusControl, echoControl, warmthControl;
     std::array<std::unique_ptr<LayerCard>, layerCount> cards;
     MidiKeyboardComponent keys;
-    Rectangle<int> effectsArea, masterArea, scopeArea, meterArea, transposePanel, modPanel, pitchPanel;
+    Rectangle<int> effectsArea, masterArea, displayArea, scopeArea, meterArea, midiIndicator;
+    Rectangle<int> transposePanel, modPanel, pitchPanel;
     std::array<float, 2> displayedPeaks {};
     unsigned lastMidi = 0;
     int midiGlow = 0;

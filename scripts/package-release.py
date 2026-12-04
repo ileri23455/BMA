@@ -9,7 +9,7 @@ parser.add_argument('output', type=Path, help='Directory for the installation ZI
 options = parser.parse_args()
 originals, release = options.input, options.output
 release.mkdir(parents=True, exist_ok=True)
-common = {'README.md', 'SOUNDS.md', 'BodoniModa-OFL.txt', 'Salamander-LICENSE.txt', 'Greg-Sullivan-LICENSE.txt', 'VSCO-CE-LICENSE.txt'}
+common = {'README.md', 'SOUNDS.md', 'BarlowCondensed-OFL.txt', 'Salamander-LICENSE.txt', 'Greg-Sullivan-LICENSE.txt', 'VSCO-CE-LICENSE.txt'}
 start_here = {
     'Windows-x64': """BMA for Windows x64
 

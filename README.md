@@ -1,20 +1,20 @@
 # BMA
 
-BMA combines up to eight sounds on one keyboard. The library includes 100 factory sounds and 15 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+BMA combines up to eight sounds on one keyboard. The library includes 500 factory presets and 19 performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
 
 ## Play
 
-Open **Sounds** to search the library by name, family, or description. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for all 100 presets.
+Open **Sound Library** to search by name or description and filter by family. Choose a destination layer, then click **Load and enable**. See [the sound guide](SOUNDS.md) for all 500 presets, including the performance variations.
 
 **MOD − / +** changes modulation in steps, and the number resets it to zero. A MIDI modulation wheel (CC1) gives continuous control. Hold **PITCH BEND − / +** to bend two semitones, then release to return to center. External MIDI pitch bend updates the display and bends active and new notes on the incoming MIDI channel.
 
 
 - Use **Transpose −/+** to shift all layers in semitone steps, up to 24 semitones in either direction. Click its value to reset. New notes use the new pitch and held notes release normally.
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
-- Open a layer’s sound menu to browse by family. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
+- Click a layer’s sound name to browse with that layer already selected. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
 - Pick a factory performance to replace the current layer setup. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
-- The **Reverb** module on the left controls stereo reverb mix and size. The **Master** module on the right controls output and shows the waveform and left/right meters.
-- Try **FM Motion Stack** for velocity-sensitive tines and a wide pad, **Electric Grand & Strings** for recorded keys and bowed strings, or **Midnight Cinema** for reverse grains and a moving choir texture.
+- The **Stereo Effects** panel controls reverb mix, room size, chorus, tempo-synced delay, and warmth. Standalone delay uses 100 BPM. The **Master Output** panel controls volume and shows the waveform and stereo output meters.
+- Try **Quiet Prayer** for a soft pad that sits behind vocals, **Sanctuary Piano** for concert grand with warm pads, or **Cello Prayer** for recorded cello with a soft cushion. The worship demo plays Quiet Prayer, Sanctuary Piano, solo violin, solo cello, and Strings in Worship in that order.
 
 ### Without a DAW
 
@@ -34,7 +34,7 @@ Move the entire `BMA.vst3` or `BMA.component` bundle into the appropriate folder
 
 ### Use your own samples
 
-In a layer, choose **Sample…** and select the source note C3, C4, or C5. BMA maps one WAV, AIFF, or FLAC recording of up to 30 seconds across the keyboard per layer, using note velocity for dynamics. **Restore factory sound** brings back the patch in the layer’s dropdown. Save your samples alongside your project and keep them at the same path. Performance files store links to those files.
+In a layer, choose **Sample…** and select the source note C3, C4, or C5. BMA maps one WAV, AIFF, or FLAC recording of up to 30 seconds across the keyboard per layer, using note velocity for dynamics. **Restore factory sound** brings back the factory patch for that layer. Save your samples alongside your project and keep them at the same path. Performance files store links to those files.
 
 MaNiFy Essential Patches and Synthage 1.4 are Kontakt libraries. BMA does not load Kontakt instruments. You can import individual audio files if your license allows that use, or run the Kontakt library separately on another track in a DAW. Neither commercial library is bundled with BMA.
 
@@ -56,12 +56,18 @@ The smoke test checks velocity, layer mixing, reverb, sample import, state recal
 
 ## Sound credits
 
-The three grand piano patches use an excerpt of **Salamander Grand Piano V3** by Alexander Holm, licensed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). BMA selects 16 recorded pitches and four velocity layers per pitch. The recordings were shortened, faded, resampled, and encoded to Ogg Vorbis. The license text is included in `Sounds/Salamander-LICENSE.txt`. [Source instrument](https://sfzinstruments.github.io/pianos/salamander/)
+The Concert Grand and related C5 presets use **Salamander Grand Piano V3** by Alexander Holm, licensed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). BMA selects 30 recorded pitches and six velocity layers per pitch. The recordings were shortened, faded, resampled, and encoded to Ogg Vorbis. The license text is included in `Sounds/Salamander-LICENSE.txt`. [Source instrument](https://sfzinstruments.github.io/pianos/salamander/)
 
 **Reed Electric**, **Plucked Electric**, and **Electric Grand** use the Wurlitzer EP200, Hohner Pianet T, and Yamaha CP80 recordings by Greg Sullivan, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The SFZ mapping by kinwie informed the key and velocity zones. BMA selected or trimmed the takes, applied the mapping’s tuning and gain, and resampled and encoded the recordings to Ogg Vorbis. [Greg Sullivan E-Pianos](https://github.com/sfzinstruments/GregSullivan.E-Pianos)
 
-The flute, piccolo, clarinet, oboe, bassoon, trumpet, French horn, trombone, harp, marimba, cello and violin ensembles and the granular sources use recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+The flute, piccolo, clarinet, oboe, bassoon, trumpet, French horn, trombone, harp, marimba, cello and violin ensembles, solo violin articulations, and the granular sources use recordings from **VSCO 2 Community Edition** by Versilian Studios, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The takes were shortened, resampled, and encoded to Ogg Vorbis. [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
 
-The ocarinas, alto recorder, vibraphone and mbira use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
+The ocarinas, alto recorder, vibraphone, mbira, and close-miked Studio B Grand use **Versilian Community Sample Library** recordings by Versilian Studios and the VCSL contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). BMA selected, tuned, trimmed and resampled the recordings, encoded them to Ogg Vorbis, and added sustain loops where appropriate. [VCSL](https://github.com/sgossner/VCSL)
+
+**Solo Cello Arco** and **Solo Cello Pizzicato** use the University of Iowa Electronic Music Studios’ cello recordings from the Musical Instrument Samples project, directed by Lawrence Fritts. BMA selected and tuned the recordings, resampled them, and built sustain loops for the bowed takes. [University of Iowa cello recordings](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISCello2012.html)
+
+The panel uses Barlow Condensed by Jeremy Tribby under the SIL Open Font License. See the included `BarlowCondensed-OFL.txt`.
 
 The FM tines, bells, synthetic pads, and cinematic textures use BMA’s own synthesis and sound design. The project uses [JUCE 8](https://juce.com/), which has separate licensing terms for redistribution.
+
+© boazysax music

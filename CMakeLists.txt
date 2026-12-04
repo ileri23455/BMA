@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
-project(BMA VERSION 0.3.0 LANGUAGES C CXX)
+project(BMA VERSION 0.4.0 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -43,12 +43,21 @@ juce_add_binary_data(BMA_Palette HEADER_NAME PaletteAssets.h NAMESPACE PaletteAs
     Sounds/Voices/PaletteMap.txt ${palette_samples})
 set_target_properties(BMA_Palette PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+file(GLOB bow_samples CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Sounds/Bows/*.ogg")
+juce_add_binary_data(BMA_Bows HEADER_NAME BowsAssets.h NAMESPACE BowsAssets SOURCES
+    Sounds/Bows/BowsMap.txt ${bow_samples})
+set_target_properties(BMA_Bows PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+juce_add_binary_data(BMA_Panel HEADER_NAME PanelAssets.h NAMESPACE PanelAssets SOURCES
+    Assets/BarlowCondensed-Regular.ttf Assets/BarlowCondensed-SemiBold.ttf Assets/BarlowCondensed-ExtraBoldItalic.ttf)
+set_target_properties(BMA_Panel PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_sources(BMA PRIVATE Source/BMA.cpp Source/Editor.cpp)
 target_compile_features(BMA PRIVATE cxx_std_17)
 target_compile_definitions(BMA PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_USE_MP3AUDIOFORMAT=0)
-target_link_libraries(BMA PRIVATE BMA_Grand BMA_Stage BMA_Palette juce::juce_audio_utils juce::juce_recommended_config_flags)
+target_link_libraries(BMA PRIVATE BMA_Grand BMA_Stage BMA_Palette BMA_Bows BMA_Panel juce::juce_audio_utils juce::juce_recommended_config_flags)
 
 include(CTest)
 if(BUILD_TESTING)

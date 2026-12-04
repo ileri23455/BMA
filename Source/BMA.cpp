@@ -2,8 +2,10 @@
 #include "GrandAssets.h"
 #include "StageAssets.h"
 #include "PaletteAssets.h"
+#include "BowsAssets.h"
 #include <map>
 #include <cmath>
+#include <string_view>
 
 namespace bma
 {
@@ -11,7 +13,7 @@ namespace
 {
 constexpr int tableSize = 1024;
 constexpr int bandCount = 11;
-enum Wave { sine, saw, pulse, pianoBody, pianoHammer, reed, organ, vowelOpen, vowelRound, waveCount };
+enum Wave { sine, saw, pulse, pianoBody, pianoHammer, reed, organ, vowelOpen, vowelRound, triangle, waveCount };
 
 struct Tables
 {
@@ -36,7 +38,8 @@ struct Tables
                     h % 2 == 0 ? .19f / h : .85f / h,
                     h <= 8 ? drawbars[h - 1] : 0.f,
                     h <= 8 ? open[h - 1] : 0.f,
-                    h <= 8 ? round[h - 1] : 0.f
+                    h <= 8 ? round[h - 1] : 0.f,
+                    h % 2 == 0 ? 0.f : (h % 4 == 1 ? 1.f : -1.f) / (h * h)
                 };
                 for (int i = 0; i <= tableSize; ++i)
                 {
@@ -59,7 +62,24 @@ struct Tables
 
 struct Recording
 {
-    juce::AudioBuffer<float> audio;
+    std::array<std::vector<int16_t>, 2> factory;
+    juce::AudioBuffer<float> imported;
+    int samples() const noexcept { return factory[0].empty() ? imported.getNumSamples() : static_cast<int>(factory[0].size()); }
+    int channels() const noexcept { return factory[0].empty() ? imported.getNumChannels() : factory[1].empty() ? 1 : 2; }
+
+    float read(int channel, double position) const noexcept
+    {
+        const auto index = static_cast<int>(position);
+        const auto fraction = static_cast<float>(position - index);
+        if (!factory[0].empty())
+        {
+            const auto* pcm = factory[static_cast<size_t>(channel)].data();
+            return (pcm[index] + fraction * (pcm[index + 1] - pcm[index])) * (1.f / 32768.f);
+        }
+        const auto* pcm = imported.getReadPointer(channel);
+        return pcm[index] + fraction * (pcm[index + 1] - pcm[index]);
+    }
+
     double rate = 44100;
     int root = 60;
     double loopStart = 0.0, loopEnd = 0.0;
@@ -76,16 +96,23 @@ bool loadRecording(Recording& recording, juce::OggVorbisAudioFormat& format, con
         return false;
 
     recording.rate = reader->sampleRate;
-    recording.audio.setSize(juce::jlimit(1, 2, static_cast<int>(reader->numChannels)),
-                            static_cast<int>(reader->lengthInSamples));
-    if (reader->read(&recording.audio, 0, recording.audio.getNumSamples(), 0, true, true))
-        return true;
-    recording.audio.setSize(0, 0);
-    return false;
+    juce::AudioBuffer<float> decoded(juce::jlimit(1, 2, static_cast<int>(reader->numChannels)),
+                                     static_cast<int>(reader->lengthInSamples));
+    if (!reader->read(&decoded, 0, decoded.getNumSamples(), 0, true, true))
+        return false;
+    for (int channel = 0; channel < decoded.getNumChannels(); ++channel)
+    {
+        const auto* input = decoded.getReadPointer(channel);
+        auto& pcm = recording.factory[static_cast<size_t>(channel)];
+        pcm.resize(static_cast<size_t>(decoded.getNumSamples()));
+        for (int i = 0; i < decoded.getNumSamples(); ++i)
+            pcm[i] = static_cast<int16_t>(juce::roundToInt(32767.f * juce::jlimit(-1.f, 1.f, input[i])));
+    }
+    return true;
 }
 
-constexpr int grandRoots[] { 21, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108 };
-constexpr int grandVelocities[] { 3, 7, 11, 15 };
+constexpr int grandRoots[] { 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108 };
+constexpr int grandVelocities[] { 2, 4, 6, 9, 12, 15 };
 
 class GrandBank
 {
@@ -112,14 +139,12 @@ public:
         if (note < 21 || note > 108)
             return nullptr;
 
-        size_t closest = 0;
-        for (size_t key = 1; key < std::size(grandRoots); ++key)
-            if (std::abs(note - grandRoots[key]) < std::abs(note - grandRoots[closest]))
-                closest = key;
-
-        const auto zone = velocity < .30f ? 0 : velocity < .54f ? 1 : velocity < .77f ? 2 : 3;
+        const auto closest = static_cast<size_t>((note - grandRoots[0] + 1) / 3);
+        constexpr float thresholds[] { .22f, .38f, .54f, .69f, .84f };
+        const auto zone = std::upper_bound(std::begin(thresholds), std::end(thresholds), velocity)
+            - std::begin(thresholds);
         const auto& take = takes[closest][static_cast<size_t>(zone)];
-        return take.audio.getNumSamples() > 1 ? &take : nullptr;
+        return take.samples() > 1 ? &take : nullptr;
     }
 
 private:
@@ -146,6 +171,7 @@ public:
     {
         addRegions(StageAssets::StageMap_txt, StageAssets::StageMap_txtSize, StageAssets::getNamedResource);
         addRegions(PaletteAssets::PaletteMap_txt, PaletteAssets::PaletteMap_txtSize, PaletteAssets::getNamedResource);
+        addRegions(BowsAssets::BowsMap_txt, BowsAssets::BowsMap_txtSize, BowsAssets::getNamedResource);
     }
 
     const StageRegion* choose(SampleBank bank, int note, float velocity) const noexcept
@@ -167,7 +193,9 @@ private:
         const juce::StringArray names {
             "", "wurli", "pianet", "electricGrand", "ensemble", "ocarina", "pocketOcarina", "recorder",
             "flute", "piccolo", "clarinet", "oboe", "bassoon", "trumpet", "horn", "trombone",
-            "harp", "vibes", "marimba", "mbira", "cello"
+            "harp", "vibes", "marimba", "mbira", "cello",
+            "violinSolo", "violinSoloPizz", "violinSoloTrem", "violinSoloSpic", "violinPizz", "violinTrem",
+            "violinSpic", "celloPizz", "celloTrem", "celloSolo", "celloSoloPizz", "studioGrand"
         };
         for (const auto& row : juce::StringArray::fromLines(mapping))
         {
@@ -181,7 +209,7 @@ private:
                 continue;
 
             auto& take = recordings[fields[5]];
-            if (take.audio.getNumSamples() == 0)
+            if (take.samples() == 0)
             {
                 int length = 0;
                 const auto* data = findAsset(fields[5].toRawUTF8(), length);
@@ -190,7 +218,7 @@ private:
 
                 take.loopStart = fields[9].getDoubleValue() * take.rate;
                 take.loopEnd = juce::jmin(fields[10].getDoubleValue() * take.rate,
-                                          static_cast<double>(take.audio.getNumSamples() - 2));
+                                          static_cast<double>(take.samples() - 2));
             }
 
             regions[static_cast<size_t>(group)].push_back({
@@ -297,14 +325,16 @@ struct Voice final : juce::SynthesiserVoice
         paletteRecording = factoryStage && patch->bank >= SampleBank::ocarina;
         filteredL = filteredR = 0.f;
         const auto rate = static_cast<float>(getSampleRate());
-        const auto cutoff = patch->colour < .3f ? 2100.f + velocity * 1900.f
-            : factoryStage ? 1700.f + 8000.f * patch->colour + 5300.f * velocity
-                           : 13500.f + velocity * 2500.f;
-        sampleFilter = 1.f - std::exp(-juce::MathConstants<float>::twoPi * cutoff / rate);
+        const auto cutoff = factoryGrand ? 2300.f + 12500.f * patch->colour + 4400.f * velocity
+                                       : 1600.f + 9200.f * patch->colour + 4600.f * velocity;
+        const auto softenedCutoff = cutoff * (1.f - .67f * patch->warmth);
+        sampleFilter = 1.f - std::exp(-juce::MathConstants<float>::twoPi * softenedCutoff / rate);
         hz = static_cast<float>(juce::MidiMessage::getMidiNoteInHertz(note));
         strength = velocity * (.30f + .70f * velocity);
         if (factoryGrand)
-            strength = .55f + .55f * velocity;
+            strength = .37f + .67f * velocity;
+        if (patch->tone == Tone::pad)
+            strength = .20f + .32f * velocity;
         if (factoryStage)
             strength = .24f + .76f * velocity;
 
@@ -318,9 +348,15 @@ struct Voice final : juce::SynthesiserVoice
         lfo = (note % 13) / 13.f;
         elapsed = 0.f;
         strikeEnv = bodyEnv = shimmerEnv = 1.f;
-        analogL = analogR = 0.f;
-        const auto warmth = 340.f + hz * 1.8f + 1500.f * patch->colour;
-        toneCoefficient = 1.f - std::exp(-juce::MathConstants<float>::twoPi * warmth / rate);
+        analogL = analogR = paddedL = paddedR = 0.f;
+        const auto padCutoff = juce::jlimit(180.f, 6000.f, 140.f + hz * 1.35f
+            + (720.f + 250.f * velocity) * patch->colour * (1.f - .72f * patch->warmth));
+        toneCoefficient = 1.f - std::exp(-juce::MathConstants<float>::twoPi * padCutoff / rate);
+        if (patch->tone == Tone::pad)
+        {
+            phaseB = .11f + (note % 7) * .047f;
+            phaseC = .79f - (note % 5) * .061f;
+        }
         fmBandwidth = juce::jlimit(.17f, 1.f, rate / (hz * 60.f));
         strikeDecay = std::exp(-(4.9f + 5.2f * patch->colour + hz * .003f) / rate);
         bodyDecay = std::exp(-(.65f + .8f * patch->motion + hz * .001f) / rate);
@@ -400,7 +436,8 @@ struct Voice final : juce::SynthesiserVoice
         const auto step = hz * bend * invRate;
         const auto colour = patch->colour;
         const auto motion = patch->motion;
-        const auto detune = 1.002f + .012f * motion;
+        const auto detune = patch->tone == Tone::pad ? 1.001f + .0045f * motion : 1.002f + .012f * motion;
+        const auto stereo = .40f + 1.11f * patch->width;
         auto* left = out.getWritePointer(0, start);
         auto* right = out.getWritePointer(1, start);
         for (int i = 0; i < count; ++i)
@@ -420,20 +457,20 @@ struct Voice final : juce::SynthesiserVoice
             if (sample != nullptr)
             {
                 const int index = static_cast<int>(samplePos);
-                if (index >= sample->audio.getNumSamples() - 1)
+                if (index >= sample->samples() - 1)
                 {
                     finish();
                     break;
                 }
-                l = interpolate(sample->audio.getReadPointer(0), samplePos);
-                r = interpolate(sample->audio.getReadPointer(sample->audio.getNumChannels() - 1), samplePos);
+                l = sample->read(0, samplePos);
+                r = sample->read(sample->channels() - 1, samplePos);
                 if (crossfade > 0.0 && samplePos >= sample->loopEnd - crossfade)
                 {
                     const auto intoFade = samplePos - (sample->loopEnd - crossfade);
                     const auto mixedPosition = sample->loopStart + intoFade;
                     const float mix = static_cast<float>(intoFade / crossfade);
-                    l += mix * (interpolate(sample->audio.getReadPointer(0), mixedPosition) - l);
-                    r += mix * (interpolate(sample->audio.getReadPointer(sample->audio.getNumChannels() - 1), mixedPosition) - r);
+                    l += mix * (sample->read(0, mixedPosition) - l);
+                    r += mix * (sample->read(sample->channels() - 1, mixedPosition) - r);
                 }
 
                 if (factoryGrand || factoryStage)
@@ -498,24 +535,8 @@ struct Voice final : juce::SynthesiserVoice
                         break;
                     case Tone::pad:
                     case Tone::strings:
-                    {
-                        const auto swell = osc(sine, lfo + .19f);
-                        const auto width = .35f + .10f * motion * swell;
-                        const auto oscL = osc(saw, phaseB);
-                        const auto oscR = osc(saw, phaseC);
-                        const auto pwmL = oscL - osc(saw, phaseB + width);
-                        const auto pwmR = oscR - osc(saw, phaseC + 1.f - width);
-                        const auto centre = .27f * fundamental + .34f * colour * osc(saw, phase);
-                        const auto blend = patch->tone == Tone::strings ? .14f : .68f - .51f * colour;
-                        const auto sideL = oscL + blend * (pwmL - oscL);
-                        const auto sideR = oscR + blend * (-pwmR - oscR);
-                        const auto cutoff = toneCoefficient * (.72f + .23f * swell + .18f * touch);
-                        analogL += cutoff * (centre + .61f * sideL + .13f * sideR - analogL);
-                        analogR += cutoff * (centre + .61f * sideR + .13f * sideL - analogR);
-                        l = analogL;
-                        r = analogR;
+                        renderPad(l, r, fundamental, colour, motion, vibrato);
                         break;
-                    }
                     case Tone::synth:
                     {
                         const auto bite = (.14f + colour * .68f * touch) * (.56f + .44f * std::exp(-elapsed * 5.f));
@@ -582,6 +603,8 @@ struct Voice final : juce::SynthesiserVoice
                 {
                     advance(phaseB, expressiveStep * detune);
                     advance(phaseC, expressiveStep / detune);
+                    if (patch->tone == Tone::pad || patch->tone == Tone::strings)
+                        advance(upper, expressiveStep * (patch->padVoice == PadVoice::fifth ? 1.5f : 2.f));
                 }
                 float movement = 2.8f + motion * 5.f;
                 if (patch->tone == Tone::pad || patch->tone == Tone::texture)
@@ -593,12 +616,87 @@ struct Voice final : juce::SynthesiserVoice
                 shimmerEnv *= shimmerDecay;
             }
 
-            left[i] += l * amplitude;
-            right[i] += r * amplitude;
+            const auto mid = (l + r) * .5f;
+            const auto side = (l - r) * .5f * (patch->width == .50f ? 1.f : stereo);
+            left[i] += (mid + side) * amplitude;
+            right[i] += (mid - side) * amplitude;
         }
     }
 
 private:
+    void renderPad(float& l, float& r, float fundamental, float colour, float motion, float swell)
+    {
+        const auto osc = [this](Wave wave, float p) { return tables.read(wave, band, p); };
+        const auto overtone = tables.read(sine, 0, upper);
+        const auto core = osc(triangle, phase);
+        float centre = .48f * core + .16f * fundamental;
+        auto leftWave = osc(triangle, phaseB);
+        auto rightWave = osc(triangle, phaseC);
+        const auto blendWaves = [&](Wave wave, float mix)
+        {
+            leftWave += mix * (osc(wave, phaseB) - leftWave);
+            rightWave += mix * (osc(wave, phaseC) - rightWave);
+        };
+
+        switch (patch->tone == Tone::strings ? PadVoice::bowed : patch->padVoice)
+        {
+            case PadVoice::warm:
+                centre += (.08f + .10f * colour) * overtone;
+                break;
+            case PadVoice::velvet:
+                blendWaves(saw, .26f + .27f * colour);
+                centre *= .75f;
+                break;
+            case PadVoice::air:
+                blendWaves(sine, .8f);
+                centre = .30f * core + (.22f + .12f * swell) * overtone;
+                break;
+            case PadVoice::organ:
+                blendWaves(organ, .47f);
+                centre = .28f * fundamental + .31f * osc(organ, phase);
+                break;
+            case PadVoice::bowed:
+                blendWaves(saw, .49f + .29f * colour);
+                centre *= .65f;
+                break;
+            case PadVoice::choir:
+                blendWaves(vowelRound, .61f + .18f * swell);
+                centre = .34f * fundamental + .28f * osc(vowelRound, phase);
+                break;
+            case PadVoice::glass:
+                centre = .40f * osc(sine, phase + (.18f + .11f * swell) * overtone) + .11f * overtone;
+                break;
+            case PadVoice::drift:
+                leftWave = osc(triangle, phaseB + .06f * swell);
+                rightWave = osc(triangle, phaseC - .07f * swell);
+                break;
+            case PadVoice::fifth:
+                blendWaves(vowelRound, .20f);
+                centre += .28f * overtone;
+                break;
+            case PadVoice::octave:
+                centre = .37f * core + .30f * overtone;
+                break;
+            case PadVoice::pulse:
+                blendWaves(pulse, .56f);
+                centre *= .72f + .19f * swell;
+                break;
+            case PadVoice::halo:
+                centre += (.20f + .13f * swell) * overtone;
+                blendWaves(sine, .55f);
+                break;
+        }
+
+        const auto cutoff = toneCoefficient * (.83f + (.08f + .09f * motion) * swell + .12f * touch);
+        const auto spread = .23f + .09f * swell * motion;
+        analogL += cutoff * (centre + spread * leftWave + .12f * rightWave - analogL);
+        analogR += cutoff * (centre + spread * rightWave + .12f * leftWave - analogR);
+        paddedL += cutoff * (analogL - paddedL);
+        paddedR += cutoff * (analogR - paddedR);
+        l = paddedL;
+        r = paddedR;
+    }
+
     struct Grain
     {
         double position = 0.0, speed = 0.0;
@@ -611,7 +709,7 @@ private:
         noiseSeed = noiseSeed * 1664525u + 1013904223u;
         const double random = static_cast<double>(noiseSeed >> 8) / 16777216.0;
         const auto speed = grainStep * (.985 + random * .03);
-        const auto length = static_cast<double>(grainSource->audio.getNumSamples() - 3);
+        const auto length = static_cast<double>(grainSource->samples() - 3);
         const auto travel = std::abs(speed) * grainLength;
         grain.age = age;
         grain.speed = travel < length ? speed : std::copysign(length / grainLength, speed);
@@ -632,18 +730,16 @@ private:
                 l = r = fundamental * .19f;
                 if (grainSource == nullptr)
                     return;
-                const auto* sl = grainSource->audio.getReadPointer(0);
-                const auto* sr = grainSource->audio.getReadPointer(grainSource->audio.getNumChannels() - 1);
                 for (size_t i = 0; i < grains.size(); ++i)
                 {
                     auto& grain = grains[i];
                     if (grain.age >= grainLength)
                         restartGrain(grain, 0);
                     const auto window = .5f - .5f * tables.read(sine, 0, static_cast<float>(grain.age) / grainLength + .25f);
-                    const auto position = juce::jlimit(0.0, static_cast<double>(grainSource->audio.getNumSamples() - 2), grain.position);
+                    const auto position = juce::jlimit(0.0, static_cast<double>(grainSource->samples() - 2), grain.position);
                     const auto pan = (.5f - static_cast<float>(i) * .5f) * (.65f + .3f * vibrato);
-                    l += window * (.51f + pan * .47f) * interpolate(sl, position);
-                    r += window * (.51f - pan * .47f) * interpolate(sr, position);
+                    l += window * (.51f + pan * .47f) * grainSource->read(0, position);
+                    r += window * (.51f - pan * .47f) * grainSource->read(grainSource->channels() - 1, position);
                     grain.position += grain.speed;
                     ++grain.age;
                 }
@@ -685,13 +781,6 @@ private:
         }
     }
 
-    static float interpolate(const float* input, double position)
-    {
-        const int index = static_cast<int>(position);
-        const auto alpha = static_cast<float>(position - index);
-        return input[index] + alpha * (input[index + 1] - input[index]);
-    }
-
     void finish()
     {
         env.reset();
@@ -720,7 +809,7 @@ private:
     float filteredL = 0.f, filteredR = 0.f, sampleFilter = 1.f, sampleGain = 1.f;
     float strikeEnv = 1.f, bodyEnv = 1.f, shimmerEnv = 1.f;
     float strikeDecay = 1.f, bodyDecay = 1.f, shimmerDecay = 1.f;
-    float analogL = 0.f, analogR = 0.f, toneCoefficient = 1.f, fmBandwidth = 1.f;
+    float analogL = 0.f, analogR = 0.f, paddedL = 0.f, paddedR = 0.f, toneCoefficient = 1.f, fmBandwidth = 1.f;
     juce::ADSR env;
     float hz = 0.f, strength = 0.f, touch = 0.f, bend = 1.f, elapsed = 0.f;
     float phase = 0.f, phaseB = 0.f, phaseC = 0.f, upper = 0.f, lfo = 0.f;
@@ -740,8 +829,23 @@ const Tables& tables()
 }
 
 struct Mix { int patch; float level; float pan; };
+constexpr int factoryPatchIndex(std::string_view name)
+{
+    for (int i = 0; i < patchCount; ++i)
+        if (patches[i].name == name)
+            return i;
+    return -1;
+}
+
+constexpr int worshipPad = factoryPatchIndex("Velvet Prayer Pad Warm");
+constexpr int airyPad = factoryPatchIndex("Breath of Dawn Pad Prayer");
+constexpr int cello = factoryPatchIndex("Solo Cello Arco Warm");
+constexpr int violin = factoryPatchIndex("Solo Violin Arco Silk");
+constexpr int studioPiano = factoryPatchIndex("Studio B Grand Warm");
+static_assert(worshipPad >= 0 && airyPad >= 0 && cello >= 0 && violin >= 0 && studioPiano >= 0);
+
 constexpr Mix performances[][4] {
-    { { 0, .74f, 0.f }, { 7, .36f, 0.f }, { -1, 0, 0 }, { -1, 0, 0 } },
+    { { 0, .74f, 0.f }, { worshipPad, .30f, 0.f }, { -1, 0, 0 }, { -1, 0, 0 } },
     { { 3, .72f, -.10f }, { 8, .37f, .16f }, { -1, 0, 0 }, { -1, 0, 0 } },
     { { 1, .68f, 0.f }, { 9, .31f, -.16f }, { 14, .29f, .18f }, { -1, 0, 0 } },
     { { 6, .59f, 0.f }, { 12, .39f, -.17f }, { 13, .32f, .19f }, { 16, .21f, 0.f } },
@@ -755,9 +859,13 @@ constexpr Mix performances[][4] {
     { { 33, .71f, 0.f }, { 38, .32f, -.16f }, { 42, .30f, .13f }, { -1, 0, 0 } },
     { { 34, .64f, -.12f }, { 36, .44f, .16f }, { 43, .32f, .06f }, { -1, 0, 0 } },
     { { 40, .79f, 0.f }, { 35, .39f, -.12f }, { 12, .26f, .16f }, { -1, 0, 0 } },
-    { { 44, .76f, .08f }, { 39, .50f, 0.f }, { 37, .25f, -.15f }, { -1, 0, 0 } }
+    { { 44, .76f, .08f }, { 39, .50f, 0.f }, { 37, .25f, -.15f }, { -1, 0, 0 } },
+    { { worshipPad, .82f, 0.f }, { airyPad, .27f, .08f }, { -1, 0, 0 }, { -1, 0, 0 } },
+    { { 0, .66f, 0.f }, { worshipPad, .27f, 0.f }, { airyPad, .12f, .14f }, { -1, 0, 0 } },
+    { { cello, .69f, -.07f }, { worshipPad, .26f, .05f }, { -1, 0, 0 }, { -1, 0, 0 } },
+    { { studioPiano, .64f, 0.f }, { violin, .30f, .15f }, { cello, .24f, -.15f }, { worshipPad, .16f, 0.f } }
 };
-constexpr int defaultPatches[] { 0, 7, 3, 14, 8, 17, 15, 20 };
+constexpr int defaultPatches[] { 0, worshipPad, 3, 14, 8, 17, 15, 20 };
 }
 
 struct Processor::Layer
@@ -793,7 +901,8 @@ struct Processor::Layer
 const juce::StringArray Processor::performanceNames {
     "Grand + Warm Pad", "Velvet Keys", "Sanctuary", "Atmosphere", "Grand Ensemble", "Sunday Soul", "Crystal Grand", "Cathedral Air",
     "FM Motion Stack", "Electric Grand & Strings", "Plucked Keys",
-    "Granular Horizon", "Midnight Cinema", "Neon Motion", "Glass in the Dark"
+    "Granular Horizon", "Midnight Cinema", "Neon Motion", "Glass in the Dark",
+    "Quiet Prayer", "Sanctuary Piano", "Cello Prayer", "Strings in Worship"
 };
 
 juce::String layerID(int layer, const char* field)
@@ -814,7 +923,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Processor::makeLayout()
         const auto label = "Layer " + String(i + 1) + " ";
         layout.add(std::make_unique<AudioParameterBool>(ParameterID { layerID(i, "on"), 1 }, label + "On", i < 2));
         layout.add(std::make_unique<AudioParameterChoice>(ParameterID { layerID(i, "patch"), 1 }, label + "Sound", names, defaultPatches[i]));
-        layout.add(std::make_unique<AudioParameterFloat>(ParameterID { layerID(i, "level"), 1 }, label + "Level", NormalisableRange<float>(0.f, 1.f, .01f), i == 0 ? .74f : .36f));
+        layout.add(std::make_unique<AudioParameterFloat>(ParameterID { layerID(i, "level"), 1 }, label + "Level", NormalisableRange<float>(0.f, 1.f, .01f), i == 0 ? .74f : i == 1 ? .30f : .36f));
         layout.add(std::make_unique<AudioParameterFloat>(ParameterID { layerID(i, "pan"), 1 }, label + "Pan", NormalisableRange<float>(-1.f, 1.f, .01f), 0.f));
         layout.add(std::make_unique<AudioParameterFloat>(ParameterID { layerID(i, "tone"), 1 }, label + "Tone", NormalisableRange<float>(0.f, 1.f, .01f), 1.f));
         layout.add(std::make_unique<AudioParameterInt>(ParameterID { layerID(i, "octave"), 1 }, label + "Octave", -2, 2, 0));
@@ -823,6 +932,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Processor::makeLayout()
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "space", 1 }, "Reverb Mix", NormalisableRange<float>(0.f, 1.f, .01f), .24f));
     layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "size", 1 }, "Reverb Size", NormalisableRange<float>(0.f, 1.f, .01f), .68f));
     layout.add(std::make_unique<AudioParameterInt>(ParameterID { "transpose", 2 }, "Transpose", -maxTranspose, maxTranspose, 0));
+    layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "chorus", 3 }, "Chorus Mix", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
+    layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "echo", 3 }, "Delay Mix", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
+    layout.add(std::make_unique<AudioParameterFloat>(ParameterID { "warmth", 3 }, "Output Warmth", NormalisableRange<float>(0.f, 1.f, .01f), 0.f));
     return layout;
 }
 
@@ -836,6 +948,9 @@ Processor::Processor()
     master = parameters.getRawParameterValue("master");
     space = parameters.getRawParameterValue("space");
     size = parameters.getRawParameterValue("size");
+    chorus = parameters.getRawParameterValue("chorus");
+    echo = parameters.getRawParameterValue("echo");
+    warmth = parameters.getRawParameterValue("warmth");
     formats.registerBasicFormats();
     for (auto& sample : scope)
         sample.store(0.f, std::memory_order_relaxed);
@@ -859,6 +974,22 @@ void Processor::prepareToPlay(double rate, int block)
     scopeCountdown = 0;
     room.setSampleRate(rate);
     room.reset();
+    chorusLine.setSize(2, static_cast<int>(std::ceil(.04 * rate)) + 2);
+    delayLine.setSize(2, static_cast<int>(std::ceil(1.6 * rate)) + 2);
+    chorusLine.clear();
+    delayLine.clear();
+    chorusHead = delayHead = 0;
+    chorusPhase = 0.f;
+    for (auto* control : { &chorusAmount, &echoAmount, &warmthAmount })
+        control->reset(rate, .035);
+    chorusAmount.setCurrentAndTargetValue(chorus->load() * .42f);
+    echoAmount.setCurrentAndTargetValue(echo->load() * .48f);
+    warmthAmount.setCurrentAndTargetValue(warmth->load() * .76f);
+    delayTime.reset(rate, .25);
+    delayTime.setCurrentAndTargetValue(static_cast<float>(rate * .45));
+    roomColour = echoColour = {};
+    warmthCoefficient = static_cast<float>(1.0 - std::exp(-juce::MathConstants<double>::twoPi * 1800.0 / rate));
+    echoCoefficient = static_cast<float>(1.0 - std::exp(-juce::MathConstants<double>::twoPi * 2700.0 / rate));
     for (auto& layer : layers)
     {
         layer->synth.setCurrentPlaybackSampleRate(rate);
@@ -977,13 +1108,14 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
 
     juce::Reverb::Parameters settings;
     settings.roomSize = size->load();
-    settings.damping = .53f;
+    settings.damping = .56f + .18f * warmth->load();
     settings.wetLevel = space->load() * .36f;
     settings.dryLevel = .5f;
     settings.width = .91f;
     room.setParameters(settings);
     auto* left = output.getWritePointer(0);
     auto* right = output.getWritePointer(1);
+    processEffects(left, right, count);
     room.processStereo(left, right, count);
 
     const float volume = master->load();
@@ -1018,6 +1150,66 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
     peaks[1].store(juce::jmax(rightPeak, peaks[1].load() * falloff));
 }
 
+void Processor::processEffects(float* left, float* right, int count)
+{
+    auto bpm = 100.0;
+    if (auto* playhead = getPlayHead())
+        if (const auto position = playhead->getPosition())
+            bpm = position->getBpm().orFallback(bpm);
+
+    if (!std::isfinite(bpm))
+        bpm = 100.0;
+
+    const float rate = static_cast<float>(getSampleRate());
+    delayTime.setTargetValue(rate * 45.f / juce::jlimit(30.f, 300.f, static_cast<float>(bpm)));
+    chorusAmount.setTargetValue(chorus->load() * .42f);
+    echoAmount.setTargetValue(echo->load() * .48f);
+    warmthAmount.setTargetValue(warmth->load() * .76f);
+
+    const auto read = [](const juce::AudioBuffer<float>& line, int channel, int head, float offset)
+    {
+        const auto length = line.getNumSamples();
+        const auto position = static_cast<float>(head + length) - offset;
+        const auto integral = static_cast<int>(position);
+        const auto index = integral % length;
+        const auto next = (index + 1) % length;
+        const auto* samples = line.getReadPointer(channel);
+        return samples[index] + (position - integral) * (samples[next] - samples[index]);
+    };
+
+    for (int i = 0; i < count; ++i)
+    {
+        const auto chorusMix = chorusAmount.getNextValue();
+        const auto echoMix = echoAmount.getNextValue();
+        const auto warmthMix = warmthAmount.getNextValue();
+        const auto phase = tables().read(sine, 0, chorusPhase);
+        chorusPhase += .32f / rate;
+        if (chorusPhase >= 1.f)
+            chorusPhase -= 1.f;
+        const auto delaySamples = delayTime.getNextValue();
+        const std::array<float, 2> echoes { read(delayLine, 0, delayHead, delaySamples),
+                                            read(delayLine, 1, delayHead, delaySamples) };
+        const std::array<float, 2> chorusTaps { read(chorusLine, 1, chorusHead, rate * (.015f + phase * .0035f)),
+                                                read(chorusLine, 0, chorusHead, rate * (.015f - phase * .0035f)) };
+        float* output[] { left, right };
+        for (int channel = 0; channel < 2; ++channel)
+        {
+            auto& out = output[channel][i];
+            auto& low = roomColour[static_cast<size_t>(channel)];
+            auto& feedback = echoColour[static_cast<size_t>(channel)];
+            low += warmthCoefficient * (out - low);
+            const auto dry = out + warmthMix * (low - out);
+            const auto chorused = chorusTaps[static_cast<size_t>(channel)];
+            chorusLine.setSample(channel, chorusHead, dry);
+            feedback += echoCoefficient * (echoes[static_cast<size_t>(1 - channel)] - feedback);
+            delayLine.setSample(channel, delayHead, dry + .35f * feedback);
+            out = dry + chorusMix * (chorused - .35f * dry) + echoMix * feedback;
+        }
+        chorusHead = (chorusHead + 1) % chorusLine.getNumSamples();
+        delayHead = (delayHead + 1) % delayLine.getNumSamples();
+    }
+}
+
 bool Processor::loadSample(int layer, const juce::File& file, int root)
 {
     if (!juce::isPositiveAndBelow(layer, layerCount))
@@ -1030,9 +1222,9 @@ bool Processor::loadSample(int layer, const juce::File& file, int root)
     auto sound = std::make_unique<SampleSound>();
     sound->recording.rate = reader->sampleRate;
     sound->recording.root = juce::jlimit(0, 127, root);
-    sound->recording.audio.setSize(juce::jlimit(1, 2, static_cast<int>(reader->numChannels)),
+    sound->recording.imported.setSize(juce::jlimit(1, 2, static_cast<int>(reader->numChannels)),
                          static_cast<int>(reader->lengthInSamples));
-    if (!reader->read(&sound->recording.audio, 0, sound->recording.audio.getNumSamples(), 0, true, true))
+    if (!reader->read(&sound->recording.imported, 0, sound->recording.samples(), 0, true, true))
         return false;
 
     auto& part = *layers[layer];
@@ -1151,6 +1343,10 @@ void Processor::applyPerformance(int index)
     const bool wideSpace = index == 3 || index == 7 || index >= 11;
     set("space", wideSpace ? .42f : .24f);
     set("size", wideSpace ? .86f : .68f);
+    const bool worship = index >= 15;
+    set("chorus", worship ? .14f : 0.f);
+    set("echo", worship ? .10f : 0.f);
+    set("warmth", worship ? .24f : 0.f);
 }
 }
 
