@@ -1,0 +1,29 @@
+name: BMA desktop builds
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows-x64
+            flags: "-A x64"
+          - os: macos-latest
+            name: macOS-universal
+            flags: '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.flags }}
+      - run: cmake --build build --config Release --parallel 3
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package native app and plugins
+        shell: bash
+        run: |
+          cp README.md Sounds/Salamander-LICENSE.txt Licenses/BodoniModa-OFL.txt build/BMA_artefacts/Release/
+          cd build/BMA_artefacts/Release
+          cmake -E tar cf "../../../BMA-${{ matrix.name }}.zip" --format=zip -- *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BMA-${{ matrix.name }}
+          path: BMA-${{ matrix.name }}.zip

@@ -1,0 +1,55 @@
+# BMA
+
+BMA combines up to eight sounds on one keyboard. The library includes 29 factory sounds and eight performances, from grand and electric pianos to analog pads, strings, synths, bass, organ, and bells.
+
+## Play
+
+- Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
+- Open a layer’s sound menu to browse by family. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
+- Pick a factory performance to replace the current layer setup. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
+- The **Reverb** module on the left controls stereo reverb mix and size. The **Master** module on the right controls output and shows the waveform and left/right meters.
+- Try **Crystal Grand** for a grand, crystal bell, and slow pad, or **Cathedral Air** for darker bells and a wider space.
+
+### Without a DAW
+
+Open the BMA standalone application and click **Audio / MIDI** in the top-right corner. Under **Output**, select your built-in speakers or headphones, or connect your sound card and select it from the list. If the interface isn’t listed, check **Audio device type** first. Under **Active MIDI inputs**, enable your keyboard. The title-bar **Options → Audio/MIDI Settings** menu opens the same settings. Sustain pedal (MIDI CC64), note velocity, and pitch bend are supported. The on-screen keyboard is available for mouse auditioning.
+
+### With a DAW
+
+Select your sound card or built-in output in your DAW’s audio settings. Install the plugin bundle and rescan plugins in your DAW. Add BMA to a software-instrument track, select the MIDI input, and arm or monitor the track.
+
+| Platform | Format | User or system plugin location |
+| --- | --- | --- |
+| Windows x64 | VST3 | `C:\Program Files\Common Files\VST3` |
+| macOS | VST3 | `~/Library/Audio/Plug-Ins/VST3` |
+| macOS | AU for Logic and other AU hosts | `~/Library/Audio/Plug-Ins/Components` |
+
+Move the entire `BMA.vst3` or `BMA.component` bundle into the appropriate folder. The macOS application is `BMA.app` and can live in Applications. The Windows application is `BMA.exe`.
+
+### Use your own samples
+
+In a layer, choose **Sample…** and select the source note C3, C4, or C5. BMA maps one WAV, AIFF, or FLAC recording of up to 30 seconds across the keyboard per layer, using note velocity for dynamics. **Restore factory sound** brings back the patch in the layer’s dropdown. Save your samples alongside your project and keep them at the same path. Performance files store links to those files.
+
+MaNiFy Essential Patches and Synthage 1.4 are Kontakt libraries. BMA does not load Kontakt instruments. You can import individual audio files if your license allows that use, or run the Kontakt library separately on another track in a DAW. Neither commercial library is bundled with BMA.
+
+## Native builds
+
+On Windows install CMake and Visual Studio with Desktop development with C++. On macOS install CMake and Xcode or its command line tools. The first configure downloads the pinned JUCE dependency. All factory audio is included in this project.
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+With a single-configuration CMake generator, add `-DCMAKE_BUILD_TYPE=Release` when configuring. Output is written to `build/BMA_artefacts/Release`. For a macOS universal build, configure with `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0`.
+
+The included GitHub Actions workflow builds and packages Windows x64 and macOS universal on their native runners. Push the source to a GitHub repository with Actions enabled, or run **BMA desktop builds** from its Actions tab. The macOS workflow produces development builds without Developer ID signing or notarization.
+
+The smoke test checks velocity, layer mixing, reverb, sample import, state recall, mute, MIDI timing, and a bell performance. The source and workflow are ready for a native build. The Windows and macOS binaries require their respective build environments.
+
+## Sound credits
+
+The three grand piano patches use an excerpt of **Salamander Grand Piano V3** by Alexander Holm, licensed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). BMA selects 16 recorded pitches and four velocity layers per pitch. The recordings were shortened, faded, resampled, and encoded to Ogg Vorbis. The license text is included in `Sounds/Salamander-LICENSE.txt`. [Source instrument](https://sfzinstruments.github.io/pianos/salamander/)
+
+BMA’s electric pianos, bells, strings, pads, organ, bass, and synths use original synthesis patches. The project uses [JUCE 8](https://juce.com/), which has separate licensing terms for redistribution.
