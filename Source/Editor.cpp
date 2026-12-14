@@ -112,17 +112,17 @@ public:
         g.setColour(Colour(0xff080e13));
         g.fillRoundedRectangle(bounds, pad ? 7.f : 5.f);
         auto cap = bounds.reduced(2.f).translated(0.f, down ? 1.f : 0.f);
-        const auto top = lit ? Colour(0xff258478) : Colour(hovered ? 0xff526975 : 0xff3f535e);
-        const auto lower = lit ? Colour(0xff113c3a) : Colour(0xff14212b);
+        const auto top = lit ? Colour(0xffa53a4c) : Colour(hovered ? 0xff526975 : 0xff3f535e);
+        const auto lower = lit ? Colour(0xff391c29) : Colour(0xff14212b);
         g.setGradientFill(ColourGradient(top, 0.f, cap.getY(), lower, 0.f, cap.getBottom(), false));
         g.fillRoundedRectangle(cap, pad ? 5.f : 3.f);
-        g.setColour((lit ? mint : Colour(0xff9cb2bd)).withAlpha(.40f));
+        g.setColour((lit ? Colour(0xffffa7a4) : Colour(0xff9cb2bd)).withAlpha(.40f));
         g.drawRoundedRectangle(cap, pad ? 5.f : 3.f, 1.f);
         if (pad)
         {
-            g.setColour(lit ? mint.withAlpha(.20f) : Colour(0xff364b55));
+            g.setColour(lit ? Colour(0xffffa7a4).withAlpha(.20f) : Colour(0xff364b55));
             g.fillRoundedRectangle(bounds.getCentreX() - 13.f, cap.getY() + 4.f, 26.f, 5.f, 2.5f);
-            g.setColour(lit ? mint : Colour(0xff657783));
+            g.setColour(lit ? Colour(0xffffa7a4) : Colour(0xff657783));
             g.fillRoundedRectangle(bounds.getCentreX() - 9.f, cap.getY() + 5.f, 18.f, 3.f, 1.5f);
         }
     }
@@ -779,8 +779,7 @@ public:
         warmth.setBounds(effectKnobs.getX() + 22, effectKnobs.getY() + 2 * row + 21, effectKnobs.getWidth() - 44, row - 23);
 
         output.setBounds(masterArea.withTrimmedTop(53).withHeight(jmin(153, bankHeight - 263)).reduced(15, 0));
-        scopeArea = masterArea.withTrimmedTop(jmin(265, bankHeight - 213)).withHeight(61).reduced(12, 0);
-        meterArea = masterArea.withTrimmedTop(jmin(363, bankHeight - 106)).withHeight(36).withTrimmedLeft(27).withTrimmedRight(13);
+        meterArea = masterArea.withTrimmedTop(jmin(259, bankHeight - 106)).withHeight(36).withTrimmedLeft(27).withTrimmedRight(13);
         midiIndicator = { masterArea.getX() + 16, bottom - 41, masterArea.getWidth() - 32, 29 };
         expressionPanel = { 26, getHeight() - 98, 96, 72 };
         pitchWheel.setBounds(expressionPanel.getX() + 10, expressionPanel.getY() + 4, 33, 48);
@@ -794,21 +793,23 @@ public:
         const auto area = getLocalBounds().toFloat();
         g.fillAll(Colour(0xff080f18));
         auto face = area.reduced(7.f);
-        g.setGradientFill(ColourGradient(Colour(0xff8a9ba8), 0.f, face.getY(),
-                                        Colour(0xff2f4453), 0.f, face.getBottom(), false));
+        g.setGradientFill(ColourGradient(Colour(0xff373a42), 0.f, face.getY(),
+                                        Colour(0xff13151a), 0.f, face.getBottom(), false));
         g.fillRoundedRectangle(face, 12.f);
-        g.setColour(Colour(0xffaab9c5));
+        g.setColour(Colour(0xff62636b));
         g.drawRoundedRectangle(face.reduced(.6f), 12.f, 1.f);
         g.setColour(Colours::white.withAlpha(.028f));
         for (int y = 88; y < getHeight() - 112; y += 3)
             g.drawHorizontalLine(y, 11.f, face.getRight() - 4.f);
 
         const auto top = area.reduced(13.f).withHeight(65.f);
-        g.setGradientFill(ColourGradient(Colour(0xff243645), 0.f, top.getY(),
-                                        Colour(0xff101d29), 0.f, top.getBottom(), false));
+        g.setGradientFill(ColourGradient(Colour(0xff353039), 0.f, top.getY(),
+                                        Colour(0xff151319), 0.f, top.getBottom(), false));
         g.fillRoundedRectangle(top, 7.f);
-        g.setColour(Colour(0xff91a5b2));
+        g.setColour(Colour(0xff6c4149));
         g.drawRoundedRectangle(top, 7.f, 1.f);
+        g.setColour(Colour(0xffcc374c));
+        g.fillRect(top.getX() + 8.f, top.getBottom() - 3.f, top.getWidth() - 16.f, 2.f);
         drawWordmark(g, { 28.f, 13.f, 135.f, 60.f });
         drawControlPanel(g, transposePanel, "TRANSPOSE");
         drawControlPanel(g, octavePanel, "OCTAVE");
@@ -842,7 +843,6 @@ public:
         labelKnob(chorus, "CHORUS");
         labelKnob(echo, "DELAY");
         labelKnob(warmth, "WARMTH");
-        text(g, "WAVEFORM", scopeArea.translated(0, -23).withHeight(20), 13.f, muted, true, Justification::centred);
         text(g, "LEVEL  dBFS", meterArea.translated(-7, -25).withHeight(21), 13.f, muted, true, Justification::centred);
         g.setColour(Colour(0xff101c27));
         g.fillRoundedRectangle(midiIndicator.toFloat(), 4.f);
@@ -857,7 +857,6 @@ public:
         text(g, "PITCH", pitchWheel.getBounds().translated(0, 48).withHeight(16), 11.f, muted, true, Justification::centred);
         text(g, "MOD", modWheel.getBounds().translated(0, 48).withHeight(16), 11.f, muted, true, Justification::centred);
         text(g, String::fromUTF8("\xc2\xa9 boazysax music"), { 27, getHeight() - 22, 185, 16 }, 11.f, ink);
-        drawScope(g);
         for (int channel = 0; channel < 2; ++channel)
         {
             auto bar = meterArea.withHeight(8).translated(0, channel * 17).toFloat();
@@ -956,32 +955,6 @@ private:
         text(g, title, area.withHeight(34), 13.f, ink, true, Justification::centred);
     }
 
-    void drawScope(Graphics& g)
-    {
-        g.setColour(background);
-        g.fillRoundedRectangle(scopeArea.toFloat(), 5.f);
-        g.setColour(edge);
-        const float mid = static_cast<float>(scopeArea.getCentreY());
-        g.drawHorizontalLine(scopeArea.getCentreY(), static_cast<float>(scopeArea.getX()), static_cast<float>(scopeArea.getRight()));
-        for (int i = 1; i < 8; ++i)
-            g.drawVerticalLine(scopeArea.getX() + i * scopeArea.getWidth() / 8,
-                               static_cast<float>(scopeArea.getY() + 3), static_cast<float>(scopeArea.getBottom() - 3));
-        Path signal;
-        const int head = owner.scopeHead.load(std::memory_order_acquire);
-        for (int i = 0; i < Processor::scopeLength; ++i)
-        {
-            const auto sample = owner.scope[(head + i) % Processor::scopeLength].load(std::memory_order_relaxed);
-            const float x = scopeArea.getX() + 3.f + i * (scopeArea.getWidth() - 6.f) / (Processor::scopeLength - 1);
-            const float y = mid - jlimit(-1.f, 1.f, sample * 1.65f) * (scopeArea.getHeight() * .45f);
-            if (i == 0)
-                signal.startNewSubPath(x, y);
-            else
-                signal.lineTo(x, y);
-        }
-        g.setColour(mint);
-        g.strokePath(signal, PathStrokeType(1.3f));
-    }
-
     void showFileMenu()
     {
         PopupMenu menu;
@@ -1076,7 +1049,7 @@ private:
     std::unique_ptr<State::SliderAttachment> outputControl, reverbControl, roomControl, chorusControl, echoControl, warmthControl;
     std::array<std::unique_ptr<LayerCard>, layerCount> cards;
     MidiKeyboardComponent keys;
-    Rectangle<int> effectsArea, masterArea, displayArea, scopeArea, meterArea, midiIndicator;
+    Rectangle<int> effectsArea, masterArea, displayArea, meterArea, midiIndicator;
     Rectangle<int> transposePanel, octavePanel, expressionPanel;
     std::array<float, 2> displayedPeaks {};
     unsigned lastMidi = 0;

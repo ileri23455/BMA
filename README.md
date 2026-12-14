@@ -13,7 +13,7 @@ Drag the vertical **PITCH** slider beside the keyboard to bend up or down by two
 - Click a numbered **1–8** button below the mixer to include its layer in the next notes you play. Lit buttons mark active layers. Keys **1–8** toggle layers when the BMA editor has keyboard focus and the host forwards the keystroke.
 - Click a layer’s sound name to browse with that layer already selected. Set its level, pan, tone, and octave. The tone slider applies a low-pass filter when below its maximum.
 - Open **Performances** and search for a complete layer setup. For example, **Gospel Piano + Prayer Pad** layers a concert grand and a warm pad. **Choir Left / Sunday Grand** gives you a synthesized choir below C4 and a grand on the right. **File → Save performance** writes a reusable `.bma` file. **File → Open performance** reloads it. DAW projects also store the current setup.
-- The **Stereo Effects** panel controls reverb mix, room size, chorus, tempo-synced delay, and warmth. Standalone delay uses 100 BPM. The **Master Output** panel controls volume and shows the waveform and stereo output meters.
+- The **Stereo Effects** panel controls reverb mix, room size, chorus, tempo-synced delay, and warmth. Standalone delay uses 100 BPM. The **Master Output** panel controls volume and shows stereo output levels.
 - Try **Quiet Prayer** for a soft pad that sits behind vocals, **Sanctuary Piano** for concert grand with warm pads, or **Cello Prayer** for recorded cello with a soft cushion. The worship demo plays Quiet Prayer, Sanctuary Piano, solo violin, solo cello, and Strings in Worship in that order.
 
 ### Without a DAW

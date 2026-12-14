@@ -93,7 +93,14 @@ struct Recording
         if (!factory[0].empty())
         {
             const auto* pcm = factory[static_cast<size_t>(channel)].data();
-            return (pcm[index] + fraction * (pcm[index + 1] - pcm[index])) * (1.f / 32768.f);
+            const float previous = pcm[index > 0 ? index - 1 : index];
+            const float current = pcm[index];
+            const float next = pcm[index + 1];
+            const float following = pcm[juce::jmin(index + 2, samples() - 1)];
+            const float slope = .5f * (next - previous);
+            const float curvature = previous - 2.5f * current + 2.f * next - .5f * following;
+            const float cubic = .5f * (following - previous) + 1.5f * (current - next);
+            return (current + fraction * (slope + fraction * (curvature + fraction * cubic))) / 32768.f;
         }
         const auto* pcm = imported.getReadPointer(channel);
         return pcm[index] + fraction * (pcm[index + 1] - pcm[index]);
@@ -454,12 +461,17 @@ struct Voice final : juce::SynthesiserVoice
         }
 
         grainSource = nullptr;
-        if (sample == nullptr && patch->texture == Texture::granular)
+        padAirL = padAirR = 0.f;
+        if (sample == nullptr && (patch->texture == Texture::granular || patch->tone == Tone::pad))
         {
-            if (const auto* bowed = stageSounds.choose(SampleBank::ensemble, juce::jlimit(45, 100, note), velocity))
+            const auto body = patch->tone != Tone::pad ? SampleBank::ensemble
+                : patch->padVoice == PadVoice::organ ? SampleBank::pipeQuiet
+                : note < 54 ? SampleBank::cello : SampleBank::ensemble;
+            if (const auto* bowed = stageSounds.choose(body, juce::jlimit(45, 100, note), velocity))
             {
                 grainSource = bowed->recording;
-                grainStep = grainSource->rate / rate * std::exp2((note - bowed->root) / 12.0);
+                grainStep = grainSource->rate / rate * std::exp2((note - bowed->root + bowed->tune / 100.0) / 12.0);
+                padRecordingGain = juce::jlimit(.6f, 4.f, 2.f * bowed->gain);
                 if (patch->motion > .85f)
                     grainStep = -grainStep;
                 grainLength = juce::jmax(1, juce::roundToInt(rate * (.31f - .16f * patch->colour)));
@@ -823,6 +835,16 @@ private:
         paddedR += cutoff * (analogR - paddedR);
         l = paddedL;
         r = paddedR;
+        if (grainSource != nullptr && patch->tone == Tone::pad)
+        {
+            float recordedL = 0.f, recordedR = 0.f;
+            const auto amount = patch->padVoice == PadVoice::bowed || patch->padVoice == PadVoice::organ ? .48f : .23f;
+            renderGrains(recordedL, recordedR, swell);
+            padAirL += cutoff * (recordedL - padAirL);
+            padAirR += cutoff * (recordedR - padAirR);
+            l = (.92f - amount * .24f) * l + amount * padRecordingGain * padAirL;
+            r = (.92f - amount * .24f) * r + amount * padRecordingGain * padAirR;
+        }
     }
 
     struct Grain
@@ -848,6 +870,23 @@ private:
         grain.position = base + (grain.speed < 0.0 ? distance : 0.0) + grain.speed * age;
     }
 
+    void renderGrains(float& l, float& r, float vibrato)
+    {
+        for (size_t i = 0; i < grains.size(); ++i)
+        {
+            auto& grain = grains[i];
+            if (grain.age >= grainLength)
+                restartGrain(grain, 0);
+            const auto window = .5f - .5f * tables.read(sine, 0, static_cast<float>(grain.age) / grainLength + .25f);
+            const auto position = juce::jlimit(0.0, static_cast<double>(grainSource->samples() - 2), grain.position);
+            const auto pan = (.5f - static_cast<float>(i) * .5f) * (.65f + .3f * vibrato);
+            l += window * (.51f + pan * .47f) * grainSource->read(0, position);
+            r += window * (.51f - pan * .47f) * grainSource->read(grainSource->channels() - 1, position);
+            grain.position += grain.speed;
+            ++grain.age;
+        }
+    }
+
     void renderTexture(float& l, float& r, float fundamental, float colour, float motion, float vibrato)
     {
         const auto osc = [this](Wave wave, float p) { return tables.read(wave, band, p); };
@@ -858,19 +897,7 @@ private:
                 l = r = fundamental * .19f;
                 if (grainSource == nullptr)
                     return;
-                for (size_t i = 0; i < grains.size(); ++i)
-                {
-                    auto& grain = grains[i];
-                    if (grain.age >= grainLength)
-                        restartGrain(grain, 0);
-                    const auto window = .5f - .5f * tables.read(sine, 0, static_cast<float>(grain.age) / grainLength + .25f);
-                    const auto position = juce::jlimit(0.0, static_cast<double>(grainSource->samples() - 2), grain.position);
-                    const auto pan = (.5f - static_cast<float>(i) * .5f) * (.65f + .3f * vibrato);
-                    l += window * (.51f + pan * .47f) * grainSource->read(0, position);
-                    r += window * (.51f - pan * .47f) * grainSource->read(grainSource->channels() - 1, position);
-                    grain.position += grain.speed;
-                    ++grain.age;
-                }
+                renderGrains(l, r, vibrato);
                 break;
             }
             case Texture::choir:
@@ -947,6 +974,7 @@ private:
     float phase = 0.f, phaseB = 0.f, phaseC = 0.f, upper = 0.f, lfo = 0.f;
     double samplePos = 0.0, sampleRatio = 0.0, crossfade = 0.0;
     int band = 0;
+    float padAirL = 0.f, padAirR = 0.f, padRecordingGain = 1.f;
     const Recording* grainSource = nullptr;
     std::array<Grain, 3> grains {};
     double grainStep = 0.0;
@@ -1148,8 +1176,6 @@ Processor::Processor()
     echo = parameters.getRawParameterValue("echo");
     warmth = parameters.getRawParameterValue("warmth");
     formats.registerBasicFormats();
-    for (auto& sample : scope)
-        sample.store(0.f, std::memory_order_relaxed);
 }
 
 Processor::~Processor() = default;
@@ -1166,8 +1192,6 @@ void Processor::prepareToPlay(double rate, int block)
     midiWindow.ensureSize(4096);
     expressionMidi.ensureSize(4096);
     keyboard.reset();
-    scopeStride = juce::jmax(1, static_cast<int>(rate / 3000.0));
-    scopeCountdown = 0;
     room.setSampleRate(rate);
     room.reset();
     chorusLine.setSize(2, static_cast<int>(std::ceil(.04 * rate)) + 2);
@@ -1316,7 +1340,6 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
 
     const float volume = master->load();
     float leftPeak = 0.f, rightPeak = 0.f;
-    auto writeAt = scopeHead.load(std::memory_order_relaxed);
     for (int i = 0; i < count; ++i)
     {
         const auto softLimit = [volume](float x)
@@ -1333,14 +1356,7 @@ void Processor::processBlock(juce::AudioBuffer<float>& output, juce::MidiBuffer&
         right[i] = softLimit(right[i]);
         leftPeak = juce::jmax(leftPeak, std::abs(left[i]));
         rightPeak = juce::jmax(rightPeak, std::abs(right[i]));
-        if (--scopeCountdown <= 0)
-        {
-            scope[writeAt].store((left[i] + right[i]) * .5f, std::memory_order_relaxed);
-            writeAt = (writeAt + 1) % scopeLength;
-            scopeCountdown = scopeStride;
-        }
     }
-    scopeHead.store(writeAt, std::memory_order_release);
     const auto falloff = std::exp(-static_cast<float>(count) / static_cast<float>(getSampleRate() * .25));
     peaks[0].store(juce::jmax(leftPeak, peaks[0].load() * falloff));
     peaks[1].store(juce::jmax(rightPeak, peaks[1].load() * falloff));

@@ -178,9 +178,6 @@ public:
     juce::AudioProcessorValueTreeState parameters;
     juce::MidiKeyboardState keyboard;
     std::array<std::atomic<float>, 2> peaks { 0.f, 0.f };
-    static constexpr int scopeLength = 96;
-    std::array<std::atomic<float>, scopeLength> scope {};
-    std::atomic<int> scopeHead { 0 };
     std::atomic<unsigned> midiActivity { 0 };
     static const juce::StringArray performanceNames;
 
@@ -208,7 +205,6 @@ private:
     std::atomic<float>* master = nullptr;
     std::atomic<float>* space = nullptr;
     std::atomic<float>* size = nullptr;
-    int scopeStride = 16, scopeCountdown = 0;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)
 };
 }
