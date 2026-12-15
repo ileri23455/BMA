@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
-project(BMA VERSION 0.5.0 LANGUAGES C CXX)
+project(BMA VERSION 0.5.1 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
